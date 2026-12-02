@@ -1,0 +1,1186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="A cartoon heist quiz about fine art logistics: follow Bosch's Ship of Fools from Paris to Budapest.">
+<style>[hidden]{display:none!important}img{max-width:100%}</style>
+<title>The Ship of Fools Heist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800;900&display=swap">
+<style>
+/* Layout: one centred "stage" over a night-time museum ground; route map on top, play card below. Single dark theme by choice. */
+:root{
+  --night:#1f1c3d; --night2:#2b2756; --ink:#15132b; --paper:#fff4dc; --paper2:#f6e6c2;
+  --gold:#f2b33d; --gold-d:#7a5a2c; --alarm:#e2513a; --mint:#46c28a; --sky:#8fb8ff; --muted:#544b70;
+  --display:"Lilita One","Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif;
+  --body:"Nunito","Avenir Next","Segoe UI",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{margin:0;background:var(--night);color:var(--paper);font-family:var(--body);font-size:16px;line-height:1.45;
+  background-image:radial-gradient(circle at 18% 12%,rgba(255,244,220,.10) 0 2px,transparent 3px),radial-gradient(circle at 72% 30%,rgba(255,244,220,.08) 0 2px,transparent 3px),radial-gradient(circle at 40% 70%,rgba(255,244,220,.06) 0 2px,transparent 3px);
+  background-size:220px 180px,300px 260px,260px 240px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 28px}
+.wrap{max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1,h2,h3{font-family:var(--display);font-weight:400;letter-spacing:.5px;margin:0;text-wrap:balance}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:4px solid var(--sky);outline-offset:3px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-family:var(--display);font-size:20px;color:var(--gold);text-shadow:2px 2px 0 var(--ink)}
+.chip{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:var(--night2);border:2px solid var(--ink);border-radius:999px;padding:4px 10px;color:var(--paper2)}
+.card{background:var(--paper);color:var(--ink);border:4px solid var(--ink);border-radius:22px;box-shadow:0 7px 0 var(--ink);padding:22px}
+.btn{background:var(--gold);color:var(--ink);border:3px solid var(--ink);border-radius:14px;box-shadow:0 5px 0 var(--ink);padding:12px 20px;font-weight:900;font-size:17px;transition:transform .08s,box-shadow .08s}
+.btn:hover:not([disabled]){transform:translateY(-2px);box-shadow:0 7px 0 var(--ink)}
+.btn:active:not([disabled]){transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.btn.ghost{background:var(--paper2)}
+.btn.mint{background:var(--mint)}
+.btn.sm{padding:6px 14px;font-size:14px;box-shadow:0 4px 0 var(--ink)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.err{color:#a8301d;font-weight:800}
+
+/* Start */
+.hero{display:grid;grid-template-columns:1fr 200px;gap:18px;align-items:center}
+.hero h1{font-size:clamp(34px,7vw,56px);line-height:1;color:var(--ink)}
+.hero h1 span{color:var(--alarm)}
+.hero p{margin:10px 0 0;max-width:56ch}
+.thiefbox{justify-self:center}
+.thiefbox svg{width:180px;height:auto;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-2deg)}}
+label.lbl{font-weight:900;font-size:14px;letter-spacing:.04em;text-transform:uppercase}
+input[type=text]{font:inherit;font-weight:800;font-size:18px;border:3px solid var(--ink);border-radius:12px;padding:10px 14px;background:#fff;color:var(--ink);width:min(100%,280px)}
+input.code{width:140px;letter-spacing:.2em;text-align:center;font-family:var(--display);font-size:24px}
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.rule{background:var(--paper2);border:3px solid var(--ink);border-radius:14px;padding:10px 12px;font-size:14px}
+.rule b{font-family:var(--display);font-weight:400;font-size:18px;display:block}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}
+.mode{background:var(--paper2);border:3px solid var(--ink);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.mode h3{font-size:22px}
+.field{display:flex;flex-direction:column;gap:6px}
+
+/* Map */
+.map{background:var(--night2);border:4px solid var(--ink);border-radius:22px;box-shadow:0 7px 0 var(--ink);padding:8px 8px 2px;overflow:hidden}
+.map svg{display:block;width:100%;height:auto}
+.stoplbl{font-family:var(--body);font-weight:900;font-size:14px;fill:var(--paper)}
+.stoplbl.dim{fill:#bdb7e0}
+#token{transition:transform .9s cubic-bezier(.5,-0.4,.4,1.4)}
+
+/* HUD */
+.hud{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.score{font-family:var(--display);font-size:28px;color:var(--gold);text-shadow:2px 2px 0 var(--ink);font-variant-numeric:tabular-nums}
+.alarms{display:flex;gap:8px;align-items:center}
+.bulb{width:24px;height:24px;border-radius:50%;border:3px solid var(--ink);background:#4a4470}
+.bulb.on{background:var(--alarm);box-shadow:0 0 14px var(--alarm);animation:blink .5s steps(2) 3}
+@keyframes blink{50%{opacity:.35}}
+.streak{font-weight:900;color:var(--mint)}
+
+/* Question */
+.phase-eyebrow{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:900;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--gold-d)}
+.qtext{font-size:clamp(19px,3.2vw,24px);font-weight:900;margin:8px 0 4px;line-height:1.3}
+.scene{font-style:italic;color:var(--muted);margin:0 0 12px;font-size:15px}
+.timer{height:14px;border:3px solid var(--ink);border-radius:999px;background:var(--paper2);overflow:hidden;margin:6px 0 16px}
+.timer i{display:block;height:100%;background:var(--mint);width:100%;transform-origin:left}
+.timer.low i{background:var(--alarm)}
+.answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ans{text-align:left;background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink);padding:12px 14px;font-weight:800;font-size:15.5px;display:flex;gap:10px;align-items:flex-start;min-width:0}
+.ans .k{flex:none;width:28px;height:28px;border-radius:8px;background:var(--gold);border:2px solid var(--ink);display:grid;place-items:center;font-family:var(--display);font-size:16px}
+.ans:hover:not([disabled]){transform:translateY(-2px);box-shadow:0 6px 0 var(--ink)}
+.ans[disabled]{cursor:default}
+.ans.right{background:#d9f5e6}
+.ans.right .k{background:var(--mint)}
+.ans.wrong{background:#fbd9d2;animation:shake .4s}
+.ans.wrong .k{background:var(--alarm);color:var(--ink)}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.feedback{margin-top:16px;border:3px dashed var(--ink);border-radius:14px;padding:14px;background:var(--paper2);display:flex;gap:14px;align-items:flex-start}
+.feedback h3{font-size:22px}
+.feedback.ok h3{color:#1f7a50}
+.feedback.bad h3{color:#b23a25}
+.feedback p{margin:6px 0 0}
+.tag{display:inline-block;font-size:11px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;border:2px solid var(--ink);border-radius:999px;padding:2px 8px;margin-right:6px;background:#fff;color:var(--ink)}
+.tag.law{background:#f6c9bf}.tag.con{background:#d7e3ff}.tag.gui{background:#d9f5e6}.tag.fact{background:#fde7b4}
+.fb-icon{flex:none;width:58px}
+.waitmsg{font-weight:900;color:var(--muted);display:flex;gap:8px;align-items:center}
+.dots::after{content:"";animation:dots 1.2s steps(4) infinite}
+@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+
+/* End */
+.endgrid{display:grid;grid-template-columns:180px 1fr;gap:20px;align-items:center}
+.stamp{display:inline-block;font-family:var(--display);font-size:clamp(40px,8vw,64px);line-height:1;padding:6px 16px;border:6px solid currentColor;border-radius:14px;transform:rotate(-6deg);animation:stamp .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes stamp{from{transform:scale(2.4) rotate(-6deg);opacity:0}}
+.stamp.caught{color:var(--alarm)}
+.stamp.free{color:#1f7a50}
+.bigscore{font-family:var(--display);font-size:46px;font-variant-numeric:tabular-nums}
+.plaque{background:#fff;border:3px solid var(--ink);border-radius:10px;padding:8px;text-align:center}
+.plaque img{display:block;margin:0 auto;border:3px solid var(--gold-d);max-height:200px;width:auto}
+.plaque small{display:block;font-size:11.5px;line-height:1.3;margin-top:6px;color:#3b3550}
+.recap{list-style:none;padding:0;margin:12px 0 0;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.recap li{display:flex;gap:8px;align-items:flex-start}
+.recap .dot{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid var(--ink);margin-top:2px}
+.save-note{font-size:13px;font-weight:800}
+
+/* Race board (group) */
+.race{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.rrow{display:grid;grid-template-columns:30px minmax(90px,1.1fr) minmax(0,2fr) minmax(110px,1fr) 64px;gap:10px;align-items:center;background:#fff;border:3px solid var(--ink);border-radius:12px;padding:6px 10px;font-weight:800;font-size:14px}
+.rrow.me{background:#fde7b4}
+.rrow.idle{background:#fbe3dc}
+.rrow.out{opacity:.7}
+.rname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;gap:6px;align-items:center}
+.pdot{flex:none;width:12px;height:12px;border-radius:50%;border:2px solid var(--ink)}
+.track10{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px}
+.track10 i{height:14px;border:2px solid var(--ink);border-radius:4px;background:var(--paper2)}
+.track10 i.ok{background:var(--mint)}
+.track10 i.no{background:var(--alarm)}
+.track10 i.skip{background:#b9b3cf}
+.track10 i.now{background:var(--gold);animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.4}}
+.rstat{font-size:13px;color:var(--muted)}
+.rstat.go{color:#1f7a50}
+.rstat.warn{color:#b23a25}
+.rscore{text-align:right;font-variant-numeric:tabular-nums}
+.rank{font-family:var(--display);font-size:17px;text-align:center}
+.bigcode{font-family:var(--display);font-size:clamp(48px,10vw,84px);letter-spacing:.12em;line-height:1;color:var(--ink);background:var(--gold);border:4px solid var(--ink);border-radius:18px;padding:6px 18px;box-shadow:0 6px 0 var(--ink);display:inline-block}
+.hostq{background:var(--paper2);border:3px solid var(--ink);border-radius:14px;padding:14px;margin-top:14px}
+.hostq ol{margin:8px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.hostq li{background:#fff;border:2px solid var(--ink);border-radius:10px;padding:8px 10px;font-weight:800}
+.hostq li b{font-family:var(--display);font-weight:400;margin-right:6px}
+.hostq li.ok{background:#d9f5e6}
+.counter{font-family:var(--display);font-size:26px}
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end;margin-top:14px}
+.pod{border:3px solid var(--ink);border-radius:14px 14px 0 0;text-align:center;padding:10px 8px;font-weight:900}
+.pod b{display:block;font-family:var(--display);font-weight:400;font-size:30px}
+.pod.p1{background:var(--gold);min-height:150px}.pod.p2{background:#d6d6e6;min-height:115px}.pod.p3{background:#e3a873;min-height:90px}
+.pod span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#hostQr{background:#fff;border:4px solid var(--ink);border-radius:16px;padding:8px;box-shadow:0 5px 0 var(--ink);text-align:center}
+#hostQr svg,#hostQr img{display:block;width:clamp(150px,22vw,220px);height:auto}
+#hostQr small{display:block;font-weight:800;font-size:12px;margin-top:4px;word-break:break-all;max-width:220px}
+.lobbylist{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.lobbylist span{background:#fff;border:3px solid var(--ink);border-radius:999px;padding:4px 12px;font-weight:900;display:inline-flex;gap:6px;align-items:center}
+
+/* Scoreboard */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0}
+.stat{background:var(--paper2);border:3px solid var(--ink);border-radius:14px;padding:10px 12px}
+.stat b{display:block;font-family:var(--display);font-weight:400;font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.lb{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.lb th{text-align:left;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:6px 8px;border-bottom:3px solid var(--ink)}
+.lb td{padding:8px;border-bottom:2px dashed #d9c8a3;font-weight:800}
+.lb td.num{text-align:right}
+.lb tr.me td{background:#fde7b4}
+.medal{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;border:2px solid var(--ink);font-family:var(--display);font-size:14px;background:var(--paper2)}
+.m1{background:var(--gold)}.m2{background:#d6d6e6}.m3{background:#e3a873}
+.bars{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.bar{display:grid;grid-template-columns:130px 1fr 44px;gap:10px;align-items:center;font-size:13.5px;font-weight:800}
+.bar .track{height:16px;border:3px solid var(--ink);border-radius:999px;background:#fff;overflow:hidden}
+.bar .fill{height:100%;background:var(--mint)}
+.bar .fill.low{background:var(--alarm)}
+.bar .pct{text-align:right;font-variant-numeric:tabular-nums}
+.twocol{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px}
+.hard{background:#fbd9d2;border:3px solid var(--ink);border-radius:14px;padding:12px;margin-top:12px;font-size:14px}
+.empty{padding:18px;text-align:center;border:3px dashed var(--ink);border-radius:14px;background:var(--paper2)}
+.foot{font-size:12px;color:#c9c3e8;text-align:center}
+
+@media (max-width:640px){
+  .hero{grid-template-columns:1fr}.thiefbox{order:-1}.thiefbox svg{width:130px}
+  .rules,.modes{grid-template-columns:1fr}
+  .answers,.hostq ol{grid-template-columns:1fr}
+  .endgrid{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .twocol{grid-template-columns:1fr}
+  .bar{grid-template-columns:96px 1fr 40px}
+  .stoplbl{display:none}
+  .card{padding:16px}
+  .rrow{grid-template-columns:26px minmax(0,1fr) 56px;grid-template-areas:"r n s" "t t t" "x x x"}
+  .rrow .rank{grid-area:r}.rrow .rname{grid-area:n}.rrow .rscore{grid-area:s}.rrow .track10{grid-area:t}.rrow .rstat{grid-area:x}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+</head>
+<body>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+window.HEIST_FIREBASE = {"databaseURL": "https://ship-of-fools-heist-default-rtdb.europe-west1.firebasedatabase.app"};
+window.HEIST_PUBLIC_URL = location.origin + location.pathname;
+window.HEIST_GROUP_NOTE = "No account needed. The host runs the game on the projector, and players scan the QR code with their phones.";
+window.HEIST_NO_ROOM = "Couldn't reach the game server. Check the internet connection and reload the page.";
+</script>
+<script>
+/* Firebase bridge for the standalone (GitHub Pages) build.
+   Gives the game the same small `claude.use("room")` / `claude.use("db")` surface it uses on claude.ai,
+   backed by Firebase Realtime Database, so one game source serves both builds.
+   Paths: games/{code}/host, games/{code}/players/{pid}, runs/{pushId}. */
+(function(){
+  "use strict";
+  const CONFIG = window.HEIST_FIREBASE;
+  let ready = null;
+  function init(){
+    if (ready) return ready;
+    ready = (async () => {
+      if (!window.firebase || !CONFIG) return null;
+      const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(CONFIG);
+      const fdb = firebase.database(app);
+      let offset = 0;
+      fdb.ref(".info/serverTimeOffset").on("value", s => { offset = s.val() || 0; });
+      return {fdb, off: () => offset};
+    })().catch(e => { console.error("Firebase init failed", e); return null; });
+    return ready;
+  }
+  const rid = () => Array.from(crypto.getRandomValues(new Uint8Array(10)), b => (b % 36).toString(36)).join("");
+  // One id per browser tab, kept across reloads of that tab, so a refresh rejoins the same row.
+  function myPid(){
+    try { let p = sessionStorage.getItem("heist-pid"); if (!p){ p = rid(); sessionStorage.setItem("heist-pid", p); } return p; }
+    catch { return rid(); }
+  }
+
+  function makeRoom(F, name){
+    const code = name.replace(/^heist-/, "");
+    const gref = F.fdb.ref("games/" + code);
+    const pid = myPid();
+    const TS = firebase.database.ServerValue.TIMESTAMP;
+    let role = null, game = null, listeners = [], hostInit = false, left = false;
+    let snapPeers = Object.freeze([]);
+    function rebuild(){
+      const out = [];
+      const g = game || {};
+      if (g.host && typeof g.host === "object"){
+        out.push({peer:"host", by:null, isMe:role === "host", sameTab:role === "host", kind:"viewer", guest:false,
+                  presence:Object.assign({}, g.host, {role:"host"}), updatedAt:(+g.host.ts || 0) - F.off()});
+      }
+      const ps = (g.players && typeof g.players === "object") ? g.players : {};
+      for (const [id, p] of Object.entries(ps)){
+        if (!p || typeof p !== "object" || !p.nick) continue;
+        if (p.online === false && (p.st === "lobby" || !p.st)) continue;
+        out.push({peer:id, by:null, isMe:id === pid, sameTab:id === pid, kind:"viewer", guest:false,
+                  presence:Object.assign({}, p, {role:"player"}), updatedAt:(+p.ts || 0) - F.off()});
+      }
+      snapPeers = Object.freeze(out);
+      const change = {peers:snapPeers, joined:[], left:[], updated:[]};
+      listeners.forEach(fn => { try { fn(change); } catch (e) { console.error(e); } });
+    }
+    const onVal = s => { game = s.val(); rebuild(); };
+    gref.on("value", onVal, e => console.error("Room listener failed", e));
+    return {
+      name,
+      async presence(patch){
+        if (left) return;
+        const data = Object.assign({}, patch);
+        delete data.role;
+        data.ts = TS;
+        if (patch.role === "host" || role === "host"){
+          role = "host";
+          if (!hostInit){
+            hostInit = true;
+            data.online = true;
+            await gref.set({host:data});            // a new game wipes any old game under this code
+            gref.child("host/online").onDisconnect().set(false);
+            return;
+          }
+          await gref.child("host").update(data);
+        } else {
+          const pref = gref.child("players/" + pid);
+          if (role !== "player"){ role = "player"; pref.child("online").onDisconnect().set(false); }
+          data.online = true;
+          await pref.update(data);
+        }
+      },
+      peers: () => snapPeers,
+      onPeers(fn){
+        listeners.push(fn);
+        setTimeout(() => fn({peers:snapPeers, joined:snapPeers, left:[], updated:[]}), 0);
+        return () => { listeners = listeners.filter(f => f !== fn); };
+      },
+      emit: async () => {}, on: () => () => {}, connected: () => true, onConnection: () => () => {},
+      async leave(){
+        if (left) return;
+        left = true;
+        gref.off("value", onVal);
+        listeners = [];
+        try {
+          if (role === "host") await gref.remove();
+          else if (role === "player"){
+            const pref = gref.child("players/" + pid);
+            pref.child("online").onDisconnect().cancel();
+            const cur = game && game.players && game.players[pid];
+            if (!cur || cur.st === "lobby") await pref.remove(); else await pref.update({online:false, ts:TS});
+          }
+        } catch (e) { console.error(e); }
+      }
+    };
+  }
+
+  function makeDb(F){
+    const ref = F.fdb.ref("runs");
+    return {
+      collection(){
+        const self = {
+          orderBy(){ return self; },
+          limit(){ return self; },
+          onSnapshot(next, err){
+            const qq = ref.orderByChild("ts").limitToLast(1000);
+            const h = s => { const docs = []; s.forEach(c => { const v = c.val(); docs.push({id:c.key, exists:true, data:() => v}); }); docs.reverse(); next({docs}); };
+            qq.on("value", h, e => err && err({code:"upstream_error", message:String(e)}));
+            return () => qq.off("value", h);
+          },
+          async add(run){ const r = ref.push(); await r.set(run); return r; }
+        };
+        return self;
+      }
+    };
+  }
+
+  window.claude = {
+    use: async n => {
+      const F = await init();
+      if (!F) return null;
+      if (n === "room") return {join: async name => makeRoom(F, name)};
+      if (n === "db") return makeDb(F);
+      return null;
+    }
+  };
+})();
+
+</script>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">The Ship of Fools Heist</div>
+    <div class="row">
+      <span class="chip">Fiction game · real facts</span>
+      <button class="btn ghost sm" id="btnBoardTop" type="button">Scoreboard</button>
+    </div>
+  </div>
+
+  <!-- START -->
+  <section id="scrStart">
+    <div class="card">
+      <div class="hero">
+        <div>
+          <h1>Steal the <span>Bosch</span>.<br>If you know the logistics.</h1>
+          <p>The Louvre is lending Bosch's <i>Ship of Fools</i> to the Museum of Fine Arts Budapest. You're a clumsy art thief following it along the route, from the Paris loan office to the gallery wall. Every checkpoint asks one question about fine art logistics. Answer right and you slip past. Answer wrong and an alarm goes off. Four alarms and you're caught.</p>
+        </div>
+        <div class="thiefbox" id="thiefHero"></div>
+      </div>
+      <div class="rules">
+        <div class="rule"><b>10 checkpoints</b>One question each, drawn from a bank of 52, so every run is different.</div>
+        <div class="rule"><b>25 seconds</b>100 points for a right answer, plus up to 50 for speed and a streak bonus.</div>
+        <div class="rule"><b>4 alarms</b>A wrong answer or running out of time sets one off. The fourth ends the heist.</div>
+      </div>
+      <div class="modes">
+        <form id="startForm" class="mode">
+          <h3>Solo heist</h3>
+          <div class="field">
+            <label class="lbl" for="nick">Your thief name</label>
+            <input type="text" id="nick" maxlength="18" placeholder="e.g. Sticky Fingers" autocomplete="off">
+          </div>
+          <div class="row"><button class="btn" type="submit" id="btnPlay">Start the heist</button></div>
+        </form>
+        <div class="mode">
+          <h3>Group heist</h3>
+          <p style="margin:0" class="small">Everyone joins with a code and gets the same 10 questions. A live board shows who's answered and who's still stuck.</p>
+          <div class="row"><button class="btn mint" type="button" id="btnGroup">Host or join a game</button></div>
+        </div>
+      </div>
+      <p class="small muted" style="margin:14px 0 0">The heist is made up, but every question uses a verified fact from the team's Source of Truth, and each answer shows its source ID (R-number).</p>
+    </div>
+  </section>
+
+  <!-- GROUP MENU -->
+  <section id="scrGroup" hidden>
+    <div class="card">
+      <div class="row" style="justify-content:space-between"><h2 style="font-size:32px">Group heist</h2><button class="btn ghost sm" type="button" id="btnGroupBack">Back</button></div>
+      <p class="small muted" style="margin:6px 0 0" id="groupNote">Everyone needs this page open while signed in to claude.ai with access to it. The host usually runs the game on the projector.</p>
+      <div class="modes">
+        <div class="mode">
+          <h3>Host a game</h3>
+          <p class="small" style="margin:0">Pick how the room moves through the questions:</p>
+          <button class="btn" type="button" id="btnHostRace">Race: each player at their own pace</button>
+          <button class="btn ghost" type="button" id="btnHostTogether">Together: you move everyone on</button>
+        </div>
+        <form class="mode" id="joinForm">
+          <h3>Join a game</h3>
+          <div class="field"><label class="lbl" for="joinCode">Game code</label><input type="text" class="code" id="joinCode" inputmode="numeric" maxlength="4" placeholder="0000" autocomplete="off"></div>
+          <div class="field"><label class="lbl" for="joinNick">Your thief name</label><input type="text" id="joinNick" maxlength="18" placeholder="e.g. Sticky Fingers" autocomplete="off"></div>
+          <div class="row"><button class="btn mint" type="submit">Join</button></div>
+        </form>
+      </div>
+      <p class="err" id="groupErr" style="margin:12px 0 0" hidden></p>
+    </div>
+  </section>
+
+  <!-- LOBBY (player) -->
+  <section id="scrLobby" hidden>
+    <div class="card">
+      <div class="row" style="justify-content:space-between"><h2 style="font-size:30px">You're in, <span id="lobbyNick"></span>!</h2><button class="btn ghost sm" type="button" id="btnLeave1">Leave</button></div>
+      <p style="margin:8px 0 0;font-weight:800" id="lobbyMsg"></p>
+      <div class="lobbylist" id="lobbyList"></div>
+    </div>
+  </section>
+
+  <!-- HOST -->
+  <section id="scrHost" hidden>
+    <div class="card">
+      <div class="row" style="justify-content:space-between;align-items:flex-start">
+        <div>
+          <p class="lbl muted" style="margin:0">Join code</p>
+          <div class="bigcode" id="hostCode">0000</div>
+          <p class="small" style="margin:10px 0 0;max-width:46ch" id="hostHow">Open the game, choose <b>Group heist → Join a game</b>, and type this code.</p>
+        </div>
+        <div id="hostQr" hidden></div>
+        <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end">
+          <span class="chip" id="hostPace" style="color:var(--paper)"></span>
+          <div class="counter" id="hostCount"></div>
+          <div class="row">
+            <button class="btn" type="button" id="hostStart">Start the heist</button>
+            <button class="btn" type="button" id="hostNext" hidden>Next question</button>
+            <button class="btn ghost sm" type="button" id="hostEnd" hidden>End game</button>
+            <button class="btn ghost sm" type="button" id="hostClose">Close room</button>
+          </div>
+        </div>
+      </div>
+      <div id="hostQ"></div>
+      <div id="hostPodium"></div>
+      <h3 style="margin-top:16px;font-size:22px" id="hostBoardTitle">Thieves in the room</h3>
+      <div class="race" id="hostBoard"></div>
+    </div>
+  </section>
+
+  <!-- PLAY -->
+  <section id="scrPlay" hidden>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="map" aria-hidden="true"><svg id="mapSvg" viewBox="0 0 1000 150"></svg></div>
+      <div class="hud">
+        <div class="score" id="hudScore">0</div>
+        <div class="streak" id="hudStreak"></div>
+        <div class="alarms" aria-label="Alarms"><span class="small" style="font-weight:900;letter-spacing:.06em;text-transform:uppercase">Alarms</span><i class="bulb" id="b0"></i><i class="bulb" id="b1"></i><i class="bulb" id="b2"></i><i class="bulb" id="b3"></i></div>
+      </div>
+      <div class="card" id="qCard">
+        <div class="phase-eyebrow"><span id="qPhase"></span><span id="qCount"></span></div>
+        <div class="qtext" id="qText"></div>
+        <p class="scene" id="qScene"></p>
+        <div class="timer" id="timer"><i id="timerFill"></i></div>
+        <div class="answers" id="answers"></div>
+        <div id="feedback" hidden></div>
+      </div>
+      <div class="card" id="playRace" hidden>
+        <div class="row" style="justify-content:space-between"><h3 style="font-size:22px">Live race · code <span id="playCode"></span></h3><button class="btn ghost sm" type="button" id="btnLeave2">Leave</button></div>
+        <div class="race" id="playBoard"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- END -->
+  <section id="scrEnd" hidden>
+    <div class="card">
+      <div class="endgrid">
+        <div id="endArt"></div>
+        <div>
+          <div id="endStamp"></div>
+          <p id="endLine" style="margin:14px 0 4px;font-weight:800;font-size:17px"></p>
+          <div class="row" style="align-items:baseline;gap:10px"><span class="bigscore" id="endScore">0</span><span class="muted" style="font-weight:900">points</span></div>
+          <p class="save-note" id="saveNote"></p>
+          <div class="row" style="margin-top:10px">
+            <button class="btn" type="button" id="btnAgain">Play again</button>
+            <button class="btn ghost" type="button" id="btnBoard2">Scoreboard</button>
+          </div>
+        </div>
+      </div>
+      <div id="endGroup" hidden>
+        <h3 style="margin-top:20px;font-size:22px">Your room, live</h3>
+        <div class="race" id="endBoard"></div>
+      </div>
+      <h3 style="margin-top:20px;font-size:22px">Your route</h3>
+      <ul class="recap" id="recap"></ul>
+    </div>
+  </section>
+
+  <!-- BOARD -->
+  <section id="scrBoard" hidden>
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <h2 style="font-size:32px">Most wanted</h2>
+        <button class="btn" type="button" id="btnBoardPlay">Play</button>
+      </div>
+      <p class="small muted" id="boardMode" style="margin:6px 0 0"></p>
+      <div id="boardBody"></div>
+    </div>
+  </section>
+
+  <p class="foot">Painting: Hieronymus Bosch, <i>The Ship of Fools</i>, c. 1505–1515, oil on oak, Musée du Louvre, RF 2218 (public domain, via Wikimedia Commons). The heist is fiction; source IDs refer to the team's reference list.</p>
+</div>
+
+<script>
+(() => {
+"use strict";
+const SHIP = "data:image/jpeg;base64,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";
+
+/* ---------- Checkpoints and question bank (all from the Phase 2 Source of Truth) ---------- */
+const CPS = [
+  {name:"Loan office", short:"Loan office", place:"Louvre, Paris", scene:"You sneak into the Louvre's loan office to look at the painting's file."},
+  {name:"Registrar's desk", short:"Registrar", place:"Louvre, Paris", scene:"You go through the registrar's desk, where the loan contract is drawn up."},
+  {name:"Crate workshop", short:"Crate shop", place:"Packing", scene:"You hide in the crate workshop while the packers build the case."},
+  {name:"Climate lab", short:"Climate lab", place:"Conservation", scene:"You slip into the conservation lab dressed as a cleaner."},
+  {name:"Loading bay", short:"Loading bay", place:"Departure", scene:"The crate is loaded. You lurk near the courier and the art handlers."},
+  {name:"Motorway", short:"Motorway", place:"On the road", scene:"You tail the climate truck along the motorway."},
+  {name:"The border", short:"Border", place:"Customs", scene:"You wait at the border, ready with forged papers."},
+  {name:"Budapest dock", short:"Budapest dock", place:"Arrival", scene:"The crate reaches the Budapest museum's loading dock. You put on a technician's coat."},
+  {name:"Permit office", short:"Permits", place:"Budapest", scene:"You break into the office that holds the Hungarian guarantee and immunity papers."},
+  {name:"The gallery", short:"Gallery", place:"Opening day", scene:"Last stop: the exhibition hall. The guard quizzes the new 'technician'."}
+];
+// a[0] is always the right answer; layer: law | con | gui | fact
+const Q = [
+  // 1 Loan office
+  {id:"c1a",p:0,layer:"law",q:"What lets a French public-collection painting leave France for a loan?",a:["A temporary-exit authorisation (AST) under Code du patrimoine L111-7","An ATA Carnet","An EU export licence under Reg. 116/2009","An ICOM loan certificate"],why:"French law treats public collections as trésors nationaux. They may leave France only temporarily, with an AST, and must return.",src:"R20"},
+  {id:"c1b",p:0,layer:"fact",q:"What is the Ship of Fools painted on?",a:["Oak panel","Canvas","Copper plate","Paper"],why:"Oil on oak, 58 × 33 cm. A wooden panel reacts to humidity, which is why the climate rules matter so much.",src:"R01"},
+  {id:"c1c",p:0,layer:"fact",q:"The Ship of Fools is the top of a cut-up triptych wing. Where is the lower part, the Allegory of Gluttony and Lust?",a:["Yale University Art Gallery","Museo del Prado","Rijksmuseum","The Metropolitan Museum of Art"],why:"The panel is the upper part of a wing from a dismantled triptych. Its lower part is at Yale.",src:"R02"},
+  {id:"c1d",p:0,layer:"fact",q:"How big is the Ship of Fools?",a:["58 × 33 cm","2.2 × 3.9 m","120 × 90 cm","15 × 10 cm"],why:"A small panel: oil on oak, 58 × 33 cm. Small doesn't mean easy, since panels are very sensitive to climate.",src:"R01"},
+  {id:"c1e",p:0,layer:"fact",q:"Roughly when did Bosch paint the Ship of Fools?",a:["c. 1505–1515","c. 1405–1415","c. 1605–1615","c. 1705–1715"],why:"Hieronymus Bosch (c. 1450–1516) painted it around 1505–1515. It's Louvre inventory RF 2218.",src:"R01"},
+  // 2 Registrar's desk
+  {id:"c2a",p:1,layer:"con",q:"What does 'nail-to-nail' insurance cover?",a:["The outbound trip, any stays on the way, the exhibition and the return","Only the time on the gallery wall","Only the truck journey","Only damage caused by hanging nails"],why:"Nail-to-nail all-risk cover runs from the lender's wall back to the lender's wall.",src:"R23"},
+  {id:"c2b",p:1,layer:"con",q:"Before shipping, what does the borrowing museum send so the lender can check its building and security?",a:["A Standard Facility Report","An ATA Carnet","A CITES certificate","An ICEFAT audit"],why:"A Standard Facility Report is a pre-shipment step. It also confirms a secure area where the object can acclimatise before unpacking.",src:"R22"},
+  {id:"c2c",p:1,layer:"con",q:"Which list is typical of what a loan agreement sets out?",a:["Agreed value, climate band, courier, acclimatisation, display and route","Ticket prices and gift-shop products","The truck's fuel prices","The visitors' dress code"],why:"The loan agreement is the contract layer: agreed value, climate band, courier, acclimatisation, display and route.",src:"R22"},
+  {id:"c2d",p:1,layer:"fact",q:"How did fine-art insurance prices look in 2025–26?",a:["Broadly soft: roughly flat to +5 %","Premiums doubled","Up 25–40 % everywhere","Insurers stopped covering loans"],why:"The market was broadly soft (flat to +5 %). Catastrophe-exposed risks rose 5–12 %, and US exhibitions faced higher costs from trade-policy changes.",src:"R44"},
+  {id:"c2e",p:1,layer:"con",q:"Who can waive the 24-hour unopened acclimatisation in a loan agreement?",a:["Only the lender, in writing, on its conservator's advice","The truck driver","The borrowing museum's director","Hungarian customs"],why:"It's a contract term, so only the lender can waive it, in writing, on its conservator's advice.",src:"R33"},
+  // 3 Crate workshop
+  {id:"c3a",p:2,layer:"fact",q:"Why does the crate have silica gel inside it?",a:["To buffer relative humidity","To absorb shocks","To block X-ray scanners","To keep the temperature constant"],why:"Good crates use a case-in-crate design, polyethylene foam sized to the load, and silica gel to buffer RH.",src:"R33"},
+  {id:"c3b",p:2,layer:"fact",q:"What is a 'double case' system?",a:["A case packed inside an outer crate","Two paintings in one crate","A spare crate in a second truck","Two layers of bubble wrap"],why:"Case-in-crate: the inner case holds the work and the outer crate takes the knocks.",src:"R33"},
+  {id:"c3c",p:2,layer:"fact",q:"How do packers choose the polyethylene foam cushioning?",a:["They size it to the object's static load","As thick as possible","By the lender's colour code","Any foam works"],why:"Foam (e.g. Ethafoam 220, 33 kg/m³) is sized to the static load. Too stiff or too soft and it stops cushioning.",src:"R33"},
+  {id:"c3d",p:2,layer:"fact",q:"What is ROKBOX Loop?",a:["A reusable crate rental scheme","A GPS tracker","A climate-controlled truck","An insurance product"],why:"It was piloted with Gallery Climate Coalition support in 2022 and launched in 2023 with Haas & Co. ROKBOX claims up to 90 % lower emissions (company claim).",src:"R39"},
+  {id:"c3e",p:2,layer:"fact",q:"What is the 'Turtle' system?",a:["A reusable, reconfigurable crate system","A slow-speed art truck","An art-handling robot","A tortoiseshell varnish"],why:"Turtle is a reusable crate system, distributed in North America by Masterpiece International since 2019.",src:"R40"},
+  // 4 Climate lab
+  {id:"c4a",p:3,layer:"gui",q:"What is the traditional prescriptive climate standard for paintings?",a:["21 ± 2 °C and 50 ± 5 % RH","20 ± 2 °C and 50 ± 5 % RH","18 ± 1 °C and 30 ± 5 % RH","25 ± 5 °C and 60 ± 10 % RH"],why:"The traditional band is 21 ± 2 °C and 50 ± 5 % RH. It's guidance, not law. Many museums now accept the wider Bizot band.",src:"R28"},
+  {id:"c4b",p:3,layer:"gui",q:"What is the Bizot Group's wider climate band?",a:["16–25 °C and 40–60 % RH, at most ±10 % RH change in 24 h","10–30 °C and 20–80 % RH","21 °C and 50 % RH, with no change allowed","18–22 °C and 45–55 % RH, at most ±2 % RH change in 24 h"],why:"Stable 16–25 °C and 40–60 % RH, with no more than ±10 % RH change in 24 h. Sensitive objects need tailored solutions.",src:"R28"},
+  {id:"c4c",p:3,layer:"fact",q:"Why do panel paintings get tighter climate control than most of the collection?",a:["Wood moves across the grain as humidity changes, so panels can split or warp","Paint on oak fades faster in light","Panels are heavier, so they need cooler air","Insurers ban panels from travelling in summer"],why:"Wood swells and shrinks across the grain as humidity changes. A panel can split or warp.",src:"R34"},
+  {id:"c4d",p:3,layer:"gui",q:"What does the Bizot Handbook say about its own climate numbers?",a:["They have no fundamental scientific meaning and are a starting point","They are exact science and must never be broken","They are legally binding in the EU","They apply only to sculpture"],why:"Even the Handbook calls its numbers a starting point. Sensitive objects, like an oak panel, need tailored solutions.",src:"R28"},
+  {id:"c4e",p:3,layer:"gui",q:"What did the 2014 IIC / ICOM-CC Declaration on environmental guidelines support?",a:["Wider, risk-based climate bands","A ban on all air freight","One global 20 °C standard","Compulsory CITES checks for every loan"],why:"The 2014 declaration backs wider, risk-based bands. It's professional guidance, not law.",src:"R28"},
+  // 5 Loading bay
+  {id:"c5a",p:4,layer:"con",q:"What is 'book-end' couriering?",a:["The artwork flies unaccompanied, with a local courier escorting it to and from the airports","Two couriers ride in the truck cab","The courier watches the whole trip on a video call","The courier only signs the condition reports"],why:"The work flies alone and a local courier escorts it at each end.",src:"R35"},
+  {id:"c5b",p:4,layer:"con",q:"What is the catch with a 'virtual courier'?",a:["It takes hours instead of days, but nobody can judge an artwork's condition on a screen","It costs more than a real courier","It's banned inside the EU","It needs an ATA Carnet"],why:"A virtual courier job for a European loan takes a couple of hours instead of 2–3 days, but condition can't be assessed on a screen.",src:"R35"},
+  {id:"c5c",p:4,layer:"fact",q:"What can modern crate trackers report?",a:["Location, temperature, humidity, light, and crate opening or tilt","Only GPS location","Only temperature","Visitor numbers in the gallery"],why:"Trackers such as Tive or ParceLive report location, temperature, humidity, light, and opening or tilt.",src:"R41"},
+  {id:"c5d",p:4,layer:"gui",q:"ICEFAT, the fine art transporters' association, audits its members. How often after they join?",a:["Every five years","Every month","Every 20 years","Never"],why:"ICEFAT standards (181 standards in 13 categories) were launched in 2023 and are audited by Ernst & Young. Members are audited before admission and every five years.",src:"R26"},
+  {id:"c5e",p:4,layer:"fact",q:"Hasenkamp is a big fine-art logistics firm. Where is it based, and since when?",a:["Cologne, since 1903","London, since 1989","Paris, since 1977","New York, since 2015"],why:"Hasenkamp is Cologne-based, founded in 1903, and still family-owned (fifth generation).",src:"R49"},
+  // 6 Motorway
+  {id:"c6a",p:5,layer:"fact",q:"Which vibration does most foam cushioning fail to isolate?",a:["Truck-body motion at 3–6 Hz","Wheel and suspension motion at 15–25 Hz","Engine hum at 50 Hz","Ultrasound above 20 kHz"],why:"Truck-body motion at 3–6 Hz gets through most foam. Wheels and suspension (15–25 Hz) are isolated only partly.",src:"R33"},
+  {id:"c6b",p:5,layer:"fact",q:"Per tonne of artwork over the same distance, roughly how much more CO₂e does air freight produce than road?",a:["About 10×","About 2×","About 60×","About the same"],why:"Air is about 10× road and about 60× sea (Gallery Climate Coalition, April 2022).",src:"R30"},
+  {id:"c6c",p:5,layer:"fact",q:"Per tonne of artwork, roughly how much more CO₂e does air freight produce than sea freight?",a:["About 60×","About 10×","About 3×","About 200×"],why:"Air is about 60× sea and about 10× road (Gallery Climate Coalition, April 2022).",src:"R30"},
+  {id:"c6d",p:5,layer:"fact",q:"31 Gary Hume works went from London to New York by sea instead of air. What happened to the emissions?",a:["About 1 t CO₂e instead of about 25 t","About 20 t instead of 25 t","They doubled","No change"],why:"Sea emitted about 1 t CO₂e against about 25 t by air, roughly 95 % lower.",src:"R31"},
+  {id:"c6e",p:5,layer:"gui",q:"What does the Gallery Climate Coalition's Sustainable Shipping Campaign aim for?",a:["Most international art freight moved by non-air methods by 2028","No trucks at all by 2025","All art shipped by air by 2030","A ban on wooden crates"],why:"The campaign (May 2022) targets a majority of international art freight by non-air methods by 2028. It's guidance, not law.",src:"R32"},
+  // 7 Border
+  {id:"c7a",p:6,layer:"law",q:"You've forged an ATA Carnet for the Paris → Budapest trip. Why is it useless?",a:["No carnet is needed inside the EU customs union","Carnets only work for sea freight","Hungary doesn't accept carnets","Carnets expire after 7 days"],why:"An ATA Carnet is for crossing customs borders. France and Hungary share the EU customs union.",src:"R21"},
+  {id:"c7b",p:6,layer:"law",q:"Does this loan need an EU export licence under Council Regulation 116/2009?",a:["No. The licence is only for leaving the EU customs territory","Yes, for every painting over 50 years old","Yes, if it's insured above €150,000","Only if it crosses more than two borders"],why:"Reg. 116/2009 covers goods leaving the EU (paintings over 50 years and ≥ €150,000). The Bosch stays inside the EU.",src:"R19"},
+  {id:"c7c",p:6,layer:"law",q:"An old frame is made of a rosewood species in CITES Annex B. What does it need to go from Paris to Budapest?",a:["No permit or certificate. Annex B specimens move freely inside the EU","A CITES export permit from France","A CITES import permit from Hungary","Nothing, because museum loans are always exempt"],why:"Inside the EU, Annex B specimens need no permit or certificate. The real reason is the intra-EU rule. 'Museum loans are non-commercial' isn't a valid CITES argument.",src:"R17"},
+  {id:"c7d",p:6,layer:"law",q:"Since when has Brazilian rosewood (Dalbergia nigra) been in CITES Appendix I, the strictest list?",a:["11 June 1992","1 July 1975","2 January 2017","25 June 2026"],why:"Dalbergia nigra: Appendix I since 11 June 1992. Other Dalbergia species: Appendix II since 2 January 2017.",src:"R14"},
+  {id:"c7e",p:6,layer:"law",q:"A museum outside the EU lends a painting to Budapest for an exhibition. Does it need an import licence under Regulation (EU) 2019/880?",a:["No. Temporary admission for an exhibition is exempt","Yes, always","Only if the painting is under 50 years old","Only if it arrives by air"],why:"Art. 3(4)(c) exempts temporary admission for exhibitions. And a Louvre loan is EU-origin anyway, so 2019/880 doesn't apply.",src:"R18"},
+  // 8 Budapest dock
+  {id:"c8a",p:7,layer:"con",q:"The crate is in Budapest. What does the loan agreement usually say about opening it?",a:["Leave it unopened for about 24 hours to acclimatise","Open it at once to check the condition","Open it only at night","Open it within 2 hours of arrival"],why:"A 24-hour unopened rest is a common contract condition. Only the lender can waive it.",src:"R33"},
+  {id:"c8b",p:7,layer:"fact",q:"According to the Canadian Conservation Institute, how long does packed museum cargo take to reach the temperature of the room?",a:["12 to 24 hours","About 10 minutes","About 1 week","It never does"],why:"CCI: most museum packaging comes into thermal equilibrium within a 12- to 24-hour time frame.",src:"R33"},
+  {id:"c8c",p:7,layer:"fact",q:"What is the typical 'thermal half-time' of a museum package?",a:["Often 1 to 3 hours","About 5 minutes","About 3 days","About 2 weeks"],why:"CCI says it's often in the range of one to three hours. Insulation can raise it.",src:"R33"},
+  {id:"c8d",p:7,layer:"fact",q:"What does 25–50 mm of insulation do to a crate's thermal half-time?",a:["Raises it to about 2–6 hours or more","Cuts it to minutes","Makes no difference","Doubles the crate's weight"],why:"CCI: 25–50 mm of insulation can raise the half-time to two to six hours or more.",src:"R33"},
+  {id:"c8e",p:7,layer:"con",q:"Who supervises the handling when the crate is unloaded and moved?",a:["The courier","The insurer's call centre","The customs officer","Nobody"],why:"Couriers supervise handling. That's why loan agreements so often require one.",src:"R35"},
+  // 9 Permit office
+  {id:"c9a",p:8,layer:"law",q:"Hungary's Act XCV of 2012 protects foreign loans from seizure. How long can a certificate last?",a:["Up to 12 months, plus up to 4 months for restoration after damage","Exactly 30 days","Up to 5 years","As long as the lender wants"],why:"The heritage authority issues and publishes the certificate: max. 12 months (+ up to 4 months for restoration after damage).",src:"R11"},
+  {id:"c9b",p:8,layer:"law",q:"When must a museum apply for the Hungarian state exhibition guarantee?",a:["At least 25 working days before the guarantee starts","On the opening day","At least 1 year ahead","After the works arrive"],why:"The state covers loss of or damage to borrowed works. Apply at least 25 working days before the guarantee period starts.",src:"R09"},
+  {id:"c9c",p:8,layer:"law",q:"When is Hungarian immunity from seizure NOT available?",a:["For goods under a pending restitution procedure","For paintings on panel","For loans from France","For exhibitions longer than 3 months"],why:"Act XCV of 2012 excludes goods under a pending restitution procedure.",src:"R11"},
+  {id:"c9d",p:8,layer:"law",q:"Who applies for a Hungarian immunity-from-seizure certificate?",a:["The exhibiting museum; the heritage authority issues and publishes it","The lender's government","The insurer","The transport company"],why:"The exhibitor applies. The heritage authority issues the certificate and publishes it.",src:"R11"},
+  {id:"c9e",p:8,layer:"law",q:"Under the Hungarian state exhibition guarantee, what's the cap on the insured sum?",a:["The value in the loan contract","HUF 1 billion per work","Twice the market value","Whatever the borrower chooses"],why:"The insured sum can't exceed the loan-contract value.",src:"R10"},
+  // 10 Gallery
+  {id:"c10a",p:9,layer:"fact",q:"How many autograph Bosch paintings were in the 2022 Budapest show 'Between Hell and Paradise'?",a:["10","3","25","About 90"],why:"About 90 works came from around 50 collections. 10 were autograph Bosch paintings.",src:"R03"},
+  {id:"c10b",p:9,layer:"fact",q:"How many visitors did 'Between Hell and Paradise' attract?",a:["More than 250,000","About 50,000","About 1 million","About 90,000"],why:"More than 250,000 visitors: the museum's second most-visited exhibition ever (July 2022).",src:"R04"},
+  {id:"c10c",p:9,layer:"fact",q:"What insured sum did the transport tender give for the works in the show?",a:["Almost HUF 94 billion","Almost HUF 94 million","Exactly €1 billion","Almost HUF 9.4 billion"],why:"Almost HUF 94 billion. The museum insures each show separately, and the state covers the cost.",src:"R08"},
+  {id:"c10d",p:9,layer:"gui",q:"Which of these is guidance and not law?",a:["The ICOM Code of Ethics for Museums","Code du patrimoine L111-7","Hungary's Act XCV of 2012","Regulation (EU) 2019/880"],why:"The ICOM Code (revised 25 June 2026) binds ICOM members as a condition of membership. It isn't law.",src:"R24"},
+  {id:"c10e",p:9,layer:"fact",q:"When did 'Between Hell and Paradise' run in Budapest?",a:["9 April – 17 July 2022","1 March – 30 June 2021","9 April – 17 July 2024","12 October 2022 – 5 February 2023"],why:"9 April – 17 July 2022, opening 44 days after Russia's full-scale invasion of Ukraine.",src:"R03"},
+  {id:"c10f",p:9,layer:"fact",q:"Roughly how many collections lent works to the Budapest Bosch show?",a:["About 50","About 5","About 500","Only the Louvre"],why:"Close to 90 works from some 50 public and private collections, from the Prado to the Bodleian.",src:"R03"},
+  {id:"c10g",p:9,layer:"fact",q:"Who was the curator of 'Between Hell and Paradise'?",a:["Bernadett Tóth","László Baán","Georgina Csető alone","A Louvre curator"],why:"Curator Bernadett Tóth, with associate curators Georgina Csető and Anna Köves. László Baán is the museum's director.",src:"R03"}
+];
+const LAYER = {law:["law","Binding law"],con:["con","Contract terms"],gui:["gui","Guidance"],fact:["fact","Verified fact"]};
+const TIME = 25, MAX_ALARMS = 4, NQ = CPS.length;
+const qById = Object.fromEntries(Q.map(q => [q.id, q]));
+
+/* ---------- Art ---------- */
+const thiefInner = (mood="sly") => `
+  <ellipse cx="70" cy="162" rx="44" ry="6" fill="#000" opacity=".25"/>
+  <g stroke="#15132b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="96" y="70" width="34" height="44" rx="3" fill="#9a7b4f" transform="rotate(14 113 92)"/>
+    <rect x="101" y="76" width="24" height="32" rx="2" fill="#5d7a6a" transform="rotate(14 113 92)"/>
+    <path d="M44 150 l-6 10 h18 l2-12z M88 150 l6 10 h-18 l-2-12z" fill="#15132b"/>
+    <path d="M36 100 q34 -16 68 0 l-4 52 h-60z" fill="#fff4dc"/>
+    <path d="M38 112 h64 M39 124 h62 M40 136 h60 M41 148 h58" stroke-width="6"/>
+    <path d="M38 104 q-18 14 -10 34" fill="none"/><path d="M102 104 q12 4 10 -6" fill="none"/>
+    <circle cx="70" cy="66" r="34" fill="#f5c7a1"/>
+    <path d="M36 62 q34 -10 68 0 v14 q-34 -8 -68 0z" fill="#15132b"/>
+    <circle cx="57" cy="68" r="5" fill="#fff" stroke-width="3"/><circle cx="83" cy="68" r="5" fill="#fff" stroke-width="3"/>
+    ${mood==="sad" ? '<path d="M58 92 q12 -8 24 0" fill="none"/>' : mood==="happy" ? '<path d="M54 86 q16 16 32 0z" fill="#e2513a"/>' : '<path d="M58 88 q14 8 26 -4" fill="none"/>'}
+    <path d="M38 50 q32 -40 64 0 q-32 -8 -64 0z" fill="#e2513a"/>
+    <circle cx="70" cy="18" r="7" fill="#f2b33d"/>
+  </g>
+  <circle cx="58" cy="68" r="2.2" fill="#15132b"/><circle cx="84" cy="68" r="2.2" fill="#15132b"/>`;
+const thiefSVG = mood => `<svg viewBox="0 0 140 170" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cartoon art thief">${thiefInner(mood)}</svg>`;
+const barsSVG = `<svg viewBox="0 0 140 170" style="position:absolute;inset:0;width:100%;height:100%" aria-hidden="true"><g stroke="#15132b" stroke-width="6">${[20,45,70,95,120].map(x=>`<line x1="${x}" y1="0" x2="${x}" y2="170"/>`).join("")}<line x1="0" y1="8" x2="140" y2="8"/></g></svg>`;
+
+/* ---------- Helpers ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const SCREENS = ["scrStart","scrGroup","scrLobby","scrHost","scrPlay","scrEnd","scrBoard"];
+const show = id => { for (const s of SCREENS) $(s).hidden = s !== id; window.scrollTo({top:0}); };
+const mulberry = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const shuffleR = (arr, rand) => { const a = arr.slice(); for (let i=a.length-1;i>0;i--){ const j = Math.floor(rand()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; };
+const pickSet = rand => CPS.map((_,i) => { const pool = Q.filter(q => q.p === i); return {q: pool[Math.floor(rand()*pool.length)], order: shuffleR([0,1,2,3], rand)}; });
+const COLORS = ["#e2513a","#46c28a","#8fb8ff","#f2b33d","#c77dff","#ff8fab","#4dd0e1","#ffb347","#a3d977","#f06292"];
+const colorFor = s => { let h = 0; for (const c of String(s)) h = (h*31 + c.charCodeAt(0)) >>> 0; return COLORS[h % COLORS.length]; };
+const cleanName = s => String(s || "").trim().replace(/\s+/g," ").replace(/[\u0000-\u001f\u200b-\u200f\u202a-\u202e\u2060-\u206f]/g,"").slice(0,18);
+
+$("thiefHero").innerHTML = thiefSVG();
+
+/* ---------- Map ---------- */
+const STOPS = CPS.map((_,i) => ({x: 55 + i*99, y: i % 2 ? 84 : 58}));
+function drawMap(){
+  let d = `M15 ${STOPS[0].y} L${STOPS[0].x} ${STOPS[0].y}`;
+  for (let i=1;i<STOPS.length;i++){ const a = STOPS[i-1], b = STOPS[i]; d += ` C ${a.x+50} ${a.y}, ${b.x-50} ${b.y}, ${b.x} ${b.y}`; }
+  d += ` L985 ${STOPS[STOPS.length-1].y}`;
+  let s = `<path d="${d}" fill="none" stroke="#15132b" stroke-width="16" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#f2b33d" stroke-width="4" stroke-dasharray="10 12" stroke-linecap="round"/><g id="others"></g>`;
+  CPS.forEach((c,i) => {
+    const {x,y} = STOPS[i];
+    s += `<g><circle id="stop${i}" cx="${x}" cy="${y}" r="16" fill="#fff4dc" stroke="#15132b" stroke-width="4"/>
+          <text x="${x}" y="${y+6}" text-anchor="middle" font-family="Lilita One, sans-serif" font-size="17" fill="#15132b">${i+1}</text>
+          <text class="stoplbl dim" id="lbl${i}" x="${x}" y="${i % 2 ? y+40 : y+46}" text-anchor="middle">${esc(c.short)}</text></g>`;
+  });
+  s += `<g id="token"><g transform="scale(.3)">${thiefInner()}</g></g>`;
+  $("mapSvg").innerHTML = s;
+}
+function mapState(){
+  if (!G) return;
+  CPS.forEach((_,i) => {
+    const r = G.results[i];
+    $("stop"+i).setAttribute("fill", r===true ? "#46c28a" : r===false ? "#e2513a" : r===null ? "#b9b3cf" : i===G.idx ? "#f2b33d" : "#fff4dc");
+    $("lbl"+i).setAttribute("class", "stoplbl" + (i===G.idx ? "" : " dim"));
+  });
+  const st = STOPS[Math.min(G.idx, NQ-1)];
+  $("token").setAttribute("transform", `translate(${st.x-21},${st.y-64})`);
+}
+function mapOthers(players){
+  const g = $("others"); if (!g) return;
+  const per = {};
+  let s = "";
+  players.forEach(p => {
+    const at = Math.min(NQ-1, p.res.length);
+    const k = per[at] = (per[at] || 0) + 1;
+    if (k > 9) return;
+    const {x,y} = STOPS[at];
+    s += `<circle cx="${x + 20 + ((k-1)%3)*10}" cy="${y - 16 - Math.floor((k-1)/3)*10}" r="5" fill="${p.color}" stroke="#15132b" stroke-width="2"/>`;
+  });
+  g.innerHTML = s;
+}
+
+/* ---------- Game engine ---------- */
+let G = null, tick = null;
+function newGame(name, picks, mode, startIdx=0){
+  G = {name, picks, mode, idx:startIdx, score:0, alarms:0, streak:0, results:new Array(startIdx).fill(null), answers:[], start:Date.now(), answered:false, ended:false};
+  drawMap(); updateHud(); show("scrPlay");
+  $("playRace").hidden = mode === "solo";
+  askQuestion();
+}
+function updateHud(){
+  $("hudScore").textContent = G.score.toLocaleString("en-US");
+  $("hudStreak").textContent = G.streak >= 2 ? `Streak ×${G.streak}` : "";
+  for (let i=0;i<MAX_ALARMS;i++) $("b"+i).className = "bulb" + (i < G.alarms ? " on" : "");
+}
+function askQuestion(){
+  const {q, order} = G.picks[G.idx], cp = CPS[q.p];
+  G.answered = false;
+  mapState();
+  $("qPhase").textContent = `Checkpoint ${G.idx+1} · ${cp.name} · ${cp.place}`;
+  $("qCount").textContent = `${G.idx+1} / ${NQ}`;
+  $("qText").textContent = q.q;
+  $("qScene").textContent = cp.scene;
+  $("feedback").hidden = true;
+  const box = $("answers"); box.innerHTML = "";
+  order.forEach((k,i) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "ans"; b.dataset.ok = k === 0 ? "1" : "0";
+    b.innerHTML = `<span class="k">${"ABCD"[i]}</span><span></span>`;
+    b.lastChild.textContent = q.a[k];
+    b.addEventListener("click", () => answer(b));
+    box.appendChild(b);
+  });
+  G.qStart = performance.now();
+  const fill = $("timerFill"), tm = $("timer");
+  clearInterval(tick);
+  tick = setInterval(() => {
+    const left = Math.max(0, TIME - (performance.now()-G.qStart)/1000);
+    fill.style.transform = `scaleX(${left/TIME})`;
+    tm.classList.toggle("low", left < 7);
+    if (left <= 0) answer(null);
+  }, 100);
+  pushMe();
+  setTimeout(() => box.firstChild && box.firstChild.focus({preventScroll:true}), 50);
+}
+function score(ok, ms){
+  if (ok){ G.streak++; const g = 100 + Math.round(50*Math.max(0, TIME - ms/1000)/TIME) + 20*(G.streak-1); G.score += g; return g; }
+  G.streak = 0; G.alarms++; return 0;
+}
+function answer(btn){
+  if (G.answered) return;
+  clearInterval(tick);
+  G.answered = true;
+  const {q} = G.picks[G.idx];
+  const ms = Math.round(performance.now()-G.qStart);
+  const ok = !!btn && btn.dataset.ok === "1";
+  for (const b of $("answers").children){ b.disabled = true; if (b.dataset.ok==="1") b.classList.add("right"); }
+  if (btn && !ok) btn.classList.add("wrong");
+  const gained = score(ok, ms);
+  G.results[G.idx] = ok;
+  G.answers.push({q:q.id, ok, ms});
+  updateHud(); mapState(); pushMe();
+  const caught = G.alarms >= MAX_ALARMS, last = G.idx === NQ-1;
+  const [cls, lbl] = LAYER[q.layer];
+  const fb = $("feedback");
+  fb.className = "feedback " + (ok ? "ok" : "bad");
+  let action;
+  if (G.mode === "together" && !caught) action = `<p class="waitmsg">${last ? "That was the last one. Waiting for the host to finish the game" : "Waiting for the host to move everyone on"}<span class="dots"></span></p>`;
+  else action = `<div class="row" style="margin-top:10px"><button class="btn" type="button" id="btnNext">${caught ? "Face the guards" : last ? "Make the getaway" : "Next checkpoint"}</button></div>`;
+  fb.innerHTML = `<div class="fb-icon">${thiefSVG(ok ? "happy" : "sad")}</div>
+    <div style="min-width:0">
+      <h3>${ok ? `You slip past! +${gained}` : btn ? "Wrong! The alarm goes off" : "Too slow! The alarm goes off"}</h3>
+      <p><span class="tag ${cls}">${lbl}</span><span class="tag">Source ${esc(q.src)}</span></p>
+      <p class="why"></p>
+      ${action}
+    </div>`;
+  fb.querySelector(".why").textContent = (ok ? "" : `Answer: ${q.a[0]}. `) + q.why;
+  fb.hidden = false;
+  const nb = $("btnNext");
+  if (nb){
+    nb.addEventListener("click", () => {
+      if (caught || last) return endGame(!caught);
+      G.idx++; askQuestion();
+    });
+    nb.focus({preventScroll:true});
+  }
+  fb.scrollIntoView({behavior:"smooth", block:"nearest"});
+  if (G.mode === "together") syncTogether();
+}
+// Together mode: the host moved on before this player answered
+function skipTo(newIdx){
+  clearInterval(tick);
+  if (!G.answered){
+    const {q} = G.picks[G.idx];
+    score(false, TIME*1000);
+    G.results[G.idx] = false;
+    G.answers.push({q:q.id, ok:false, ms:TIME*1000});
+  }
+  for (let i = G.idx+1; i < newIdx; i++) G.results[i] = null;
+  G.idx = newIdx;
+  updateHud();
+}
+
+/* ---------- End ---------- */
+async function endGame(escaped){
+  if (G.ended) return;
+  G.ended = true;
+  clearInterval(tick);
+  const caught = G.alarms >= MAX_ALARMS;
+  escaped = !caught;
+  G.escaped = escaped;
+  pushMe();
+  show("scrEnd");
+  const correct = G.answers.filter(a => a.ok).length;
+  $("endArt").innerHTML = escaped
+    ? `<div class="plaque"><img src="${SHIP}" alt="Hieronymus Bosch, The Ship of Fools"><small><b>Hieronymus Bosch</b>, <i>The Ship of Fools</i>, c. 1505–1515. Oil on oak, 58 × 33 cm. Musée du Louvre, RF 2218.</small></div>`
+    : `<div style="position:relative;width:170px;margin:0 auto">${thiefSVG("sad")}${barsSVG}</div>`;
+  $("endStamp").innerHTML = escaped ? `<span class="stamp free">Got away!</span>` : `<span class="stamp caught">Caught!</span>`;
+  $("endLine").textContent = escaped
+    ? (G.endedEarly
+        ? `The host ended the game at checkpoint ${Math.min(G.idx,NQ-1)+1}. ${G.name} was still free, with ${correct} right answer${correct===1?"":"s"}.`
+        : `${G.name} got past all ${NQ} checkpoints with ${correct} right answer${correct===1?"":"s"}. Don't worry: the Louvre swapped in a replica. The real panel is safe.`)
+    : `${G.name} set off ${MAX_ALARMS} alarms at checkpoint ${Math.min(G.idx,NQ-1)+1} (${CPS[Math.min(G.idx,NQ-1)].name}). The registrar's paperwork was too good.`;
+  $("endScore").textContent = G.score.toLocaleString("en-US");
+  $("btnAgain").hidden = G.mode !== "solo";
+  $("endGroup").hidden = G.mode === "solo";
+  const rc = $("recap"); rc.innerHTML = "";
+  G.answers.forEach(a => {
+    const q = qById[a.q], li = document.createElement("li");
+    li.innerHTML = `<span class="dot" style="background:${a.ok ? "var(--mint)" : "var(--alarm)"}"></span><span></span>`;
+    li.lastChild.textContent = `${CPS[q.p].name}: ${q.q} → ${q.a[0]} (${q.src})`;
+    rc.appendChild(li);
+  });
+  renderGroupBoards();
+  const run = {name:G.name, score:G.score, correct, asked:G.answers.length, escaped, reached:Math.min(G.idx,NQ-1)+1, mode:G.mode,
+               code: GR ? GR.code : null, answers:G.answers.map(a => ({q:a.q, ok:a.ok})), ms:Date.now()-G.start, ts:Date.now(), v:2};
+  G.lastTs = run.ts;
+  $("saveNote").textContent = "Saving your score…";
+  $("saveNote").textContent = await saveRun(run);
+}
+
+/* ---------- Storage: shared scoreboard (db) with on-device fallback ---------- */
+const LS_KEY = "sof-heist-runs-v1";
+const local = {
+  read(){ try { return JSON.parse(localStorage.getItem(LS_KEY) || "[]"); } catch { return []; } },
+  add(r){ try { const a = local.read(); a.push(r); localStorage.setItem(LS_KEY, JSON.stringify(a.slice(-1000))); return true; } catch { return false; } }
+};
+let db = null, sharedRuns = null, sharedWritable = true, dbTried = false;
+const dbReady = (async () => {
+  try {
+    if (!window.claude || !window.claude.use) return;
+    db = await window.claude.use("db");
+    if (!db) return;
+    await new Promise(res => {
+      const timer = setTimeout(res, 10000);
+      db.collection("runs").orderBy("ts","desc").limit(1000).onSnapshot(snap => {
+        clearTimeout(timer);
+        sharedRuns = snap.docs.map(d => d.data()).filter(Boolean);
+        if (!$("scrBoard").hidden) renderBoard();
+        res();
+      }, () => { clearTimeout(timer); sharedRuns = null; db = null; res(); });
+    });
+  } catch { db = null; }
+  finally { dbTried = true; if (!$("scrBoard").hidden) renderBoard(); }
+})();
+async function saveRun(run){
+  await Promise.race([dbReady, new Promise(r => setTimeout(r, 4000))]);
+  if (db && sharedWritable){
+    try { await db.collection("runs").add(run); return "Saved to the class scoreboard."; }
+    catch { sharedWritable = false; }
+  }
+  if (!local.add(run)) return "This browser blocks saving, so the score wasn't recorded.";
+  return db ? "Your account can't write to the class scoreboard here, so the score is saved on this device." : "Saved to the scoreboard on this device.";
+}
+function clean(r){
+  if (!r || typeof r !== "object") return null;
+  const n = x => Number.isFinite(+x) ? +x : 0;
+  return {name:cleanName(r.name) || "Anonymous", score:Math.max(0,Math.min(5000,n(r.score))), correct:n(r.correct), asked:n(r.asked),
+          escaped:!!r.escaped, reached:n(r.reached), ts:n(r.ts), mode:String(r.mode || "solo"),
+          answers:Array.isArray(r.answers) ? r.answers.slice(0,NQ).filter(a => a && qById[a.q]).map(a => ({q:a.q, ok:!!a.ok})) : []};
+}
+
+/* ---------- Group play (room) ---------- */
+let roomNS, R = null, GR = null, hostTimer = null;
+const roomP = (async () => { try { return (window.claude && window.claude.use) ? await window.claude.use("room") : null; } catch { return null; } })();
+const groupErr = msg => { const e = $("groupErr"); e.textContent = msg; e.hidden = !msg; };
+const NO_ROOM = window.HEIST_NO_ROOM || "Group games aren't available in this view. Everyone has to open the page while signed in to claude.ai, and the page has to be shared with them. (People on a public link can't join.)";
+
+function readPlayer(p){
+  const pr = p.presence || {};
+  if (pr.role !== "player") return null;
+  const nick = cleanName(pr.nick) || "Thief";
+  const res = typeof pr.res === "string" && /^[01-]{0,10}$/.test(pr.res) ? pr.res : "";
+  const st = ["lobby","play","done","out"].includes(pr.st) ? pr.st : "lobby";
+  const n = x => Number.isFinite(+x) ? +x : 0;
+  return {peer:p.peer, me:!!p.sameTab, nick, res, st, score:Math.max(0,Math.min(5000,n(pr.score))), alarms:Math.max(0,Math.min(MAX_ALARMS,n(pr.alarms))), updatedAt:p.updatedAt || Date.now(), color:colorFor(nick + p.peer)};
+}
+function readHost(){
+  if (!R) return null;
+  const hs = R.peers().filter(p => p.presence && p.presence.role === "host").sort((a,b) => (+a.presence.t0 || 0) - (+b.presence.t0 || 0));
+  if (!hs.length) return null;
+  const pr = hs[0].presence;
+  return {st:["lobby","live","over"].includes(pr.st) ? pr.st : "lobby", pace: pr.pace === "together" ? "together" : "race",
+          seed: Number.isFinite(+pr.seed) ? +pr.seed : 1, q: Math.max(0, Math.min(NQ, Number.isFinite(+pr.q) ? +pr.q : 0))};
+}
+const players = () => R ? R.peers().map(readPlayer).filter(Boolean) : [];
+
+async function enterRoom(code){
+  roomNS = await roomP;
+  if (!roomNS){ groupErr(NO_ROOM); return false; }
+  try { R = await roomNS.join("heist-" + code); return true; }
+  catch (e) { R = null; groupErr(e && e.code === "not_permitted" ? NO_ROOM : "Couldn't open the game room. Check your connection and try again."); return false; }
+}
+async function leaveRoom(){
+  clearInterval(hostTimer); clearInterval(tick);
+  const r = R; R = null; GR = null;
+  if (r) { try { await r.leave(); } catch {} }
+}
+
+/* Host */
+function renderJoinQr(code){
+  const box = $("hostQr");
+  if (!window.HEIST_PUBLIC_URL || typeof window.qrcode !== "function"){ box.hidden = true; return; }
+  const url = window.HEIST_PUBLIC_URL + "?join=" + code;
+  try {
+    const qr = window.qrcode(0, "M"); qr.addData(url); qr.make();
+    box.innerHTML = qr.createSvgTag({cellSize:6, margin:2, scalable:true}) + "<small></small>";
+    box.querySelector("small").textContent = url.replace(/^https?:\/\//, "");
+    box.hidden = false;
+    $("hostHow").innerHTML = "Scan the QR code with your phone camera, or open the game, choose <b>Group heist → Join a game</b> and type this code.";
+  } catch { box.hidden = true; }
+}
+async function hostCreate(pace){
+  groupErr("");
+  const code = String(Math.floor(1000 + Math.random()*9000));
+  if (!(await enterRoom(code))) return;
+  GR = {role:"host", code, pace, seed:Math.floor(Math.random()*2147483647), st:"lobby", q:0, t0:Date.now()};
+  GR.picks = pickSet(mulberry(GR.seed));
+  hostPush();
+  R.onPeers(() => renderHost());
+  $("hostCode").textContent = code;
+  renderJoinQr(code);
+  $("hostPace").textContent = pace === "together" ? "Together · you move everyone on" : "Race · own pace";
+  show("scrHost"); renderHost();
+  hostTimer = setInterval(renderHost, 1000);
+}
+function hostPush(){ if (R && GR) R.presence({role:"host", st:GR.st, pace:GR.pace, seed:GR.seed, q:GR.q, t0:GR.t0, v:2}).catch(() => {}); }
+function renderHost(){
+  if (!GR || GR.role !== "host") return;
+  const ps = players();
+  const active = ps.filter(p => p.st !== "lobby" || GR.st === "lobby");
+  $("hostStart").hidden = GR.st !== "lobby";
+  $("hostStart").disabled = !ps.length;
+  $("hostNext").hidden = !(GR.st === "live" && GR.pace === "together");
+  $("hostEnd").hidden = GR.st !== "live";
+  $("hostNext").textContent = GR.q >= NQ-1 ? "Finish the game" : "Next question";
+  let count = "";
+  if (GR.st === "lobby") count = `${ps.length} thie${ps.length===1?"f":"ves"} in the lobby`;
+  else if (GR.st === "live" && GR.pace === "together"){
+    const still = ps.filter(p => p.st === "play");
+    const answered = still.filter(p => p.res.length > GR.q).length;
+    count = `${answered} of ${still.length} answered Q${GR.q+1}`;
+    $("hostNext").classList.toggle("mint", still.length > 0 && answered === still.length);
+  } else if (GR.st === "live"){
+    const fin = ps.filter(p => p.st === "done" || p.st === "out").length;
+    count = `${fin} of ${ps.length} finished`;
+    if (ps.length && fin === ps.length){ GR.st = "over"; hostPush(); }
+  } else count = "Game over";
+  $("hostCount").textContent = count;
+  // Question panel (Together)
+  const hq = $("hostQ");
+  if (GR.st === "live" && GR.pace === "together"){
+    const {q, order} = GR.picks[GR.q];
+    let prev = "";
+    if (GR.q > 0){
+      const pq = GR.picks[GR.q-1].q;
+      const tried = ps.filter(p => p.res.length >= GR.q);
+      const right = tried.filter(p => p.res[GR.q-1] === "1").length;
+      prev = `<p class="small" style="margin:10px 0 0"><b>Last question:</b> ${esc(pq.a[0])} (${esc(pq.src)}) · ${tried.length ? Math.round(100*right/tried.length) : 0}% got it right. ${esc(pq.why)}</p>`;
+    }
+    const sig = GR.q + ":" + ps.map(p => p.res).join("|");
+    if (hq.dataset.sig !== sig){
+      hq.dataset.sig = sig;
+      hq.innerHTML = `<div class="hostq"><div class="phase-eyebrow"><span>Checkpoint ${GR.q+1} · ${esc(CPS[q.p].name)}</span><span>${GR.q+1} / ${NQ}</span></div>
+        <div class="qtext"></div><ol>${order.map((k,i) => `<li><b>${"ABCD"[i]}</b><span></span></li>`).join("")}</ol>${prev}</div>`;
+      hq.querySelector(".qtext").textContent = q.q;
+      hq.querySelectorAll("li span").forEach((s,i) => s.textContent = q.a[order[i]]);
+    }
+  } else { hq.innerHTML = ""; hq.dataset.sig = ""; }
+  // Podium
+  const pod = $("hostPodium");
+  if (GR.st === "over"){
+    const top = ps.slice().sort((a,b) => b.score - a.score).slice(0,3);
+    const slot = (p, cls) => p ? `<div class="pod ${cls}"><b>${cls.slice(1)}</b><span>${esc(p.nick)}</span>${p.score.toLocaleString("en-US")}</div>` : `<div></div>`;
+    pod.innerHTML = top.length ? `<div class="podium">${slot(top[1],"p2")}${slot(top[0],"p1")}${slot(top[2],"p3")}</div>` : "";
+  } else pod.innerHTML = "";
+  $("hostBoardTitle").textContent = GR.st === "lobby" ? "Thieves in the lobby" : "Live race";
+  if (GR.st === "lobby"){
+    const box = $("hostBoard");
+    box.innerHTML = ps.length ? `<div class="lobbylist"></div>` : `<div class="empty">Nobody has joined yet. Share the code on screen.</div>`;
+    const ll = box.querySelector(".lobbylist");
+    if (ll) ps.forEach(p => { const s = document.createElement("span"); s.innerHTML = `<i class="pdot" style="background:${p.color}"></i><span></span>`; s.lastChild.textContent = p.nick; ll.appendChild(s); });
+  } else renderRace($("hostBoard"), ps, {st:GR.st, pace:GR.pace, q:GR.q});
+}
+function renderRace(box, ps, host){
+  const now = Date.now();
+  const rows = ps.slice().sort((a,b) => (a.st === "out") - (b.st === "out") || b.res.length - a.res.length || b.score - a.score);
+  const ranked = ps.slice().sort((a,b) => b.score - a.score);
+  box.innerHTML = rows.length ? "" : `<div class="empty">Nobody is playing yet.</div>`;
+  rows.forEach(p => {
+    const idle = p.st === "play" && now - p.updatedAt > 40000;
+    let stat, scls = "";
+    if (p.st === "lobby") stat = "In the lobby";
+    else if (p.st === "out"){ stat = `Caught at Q${Math.max(1,p.res.length)}`; scls = "warn"; }
+    else if (p.st === "done"){ stat = "Got away!"; scls = "go"; }
+    else if (host && host.pace === "together" && host.st === "live"){
+      if (p.res.length > host.q){ stat = `Answered Q${host.q+1} ✓`; scls = "go"; } else { stat = `Thinking about Q${host.q+1}…`; scls = idle ? "warn" : ""; }
+    } else { stat = idle ? `Stuck on Q${p.res.length+1} for ${Math.round((now-p.updatedAt)/1000)} s` : `On Q${p.res.length+1}`; scls = idle ? "warn" : ""; }
+    const cells = Array.from({length:NQ}, (_,i) => {
+      const c = p.res[i];
+      if (c === "1") return `<i class="ok"></i>`;
+      if (c === "0") return `<i class="no"></i>`;
+      if (c === "-") return `<i class="skip"></i>`;
+      return i === p.res.length && p.st === "play" ? `<i class="now"></i>` : `<i></i>`;
+    }).join("");
+    const div = document.createElement("div");
+    div.className = "rrow" + (p.me ? " me" : "") + (idle ? " idle" : "") + (p.st === "out" ? " out" : "");
+    div.innerHTML = `<span class="rank">${ranked.indexOf(p)+1}</span><span class="rname"><i class="pdot" style="background:${p.color}"></i><span></span></span><span class="track10">${cells}</span><span class="rstat ${scls}">${esc(stat)}</span><span class="rscore">${p.score.toLocaleString("en-US")}</span>`;
+    div.querySelector(".rname span").textContent = p.nick + (p.me ? " (you)" : "");
+    box.appendChild(div);
+  });
+}
+
+/* Player */
+async function playerJoin(code, nick){
+  groupErr("");
+  if (!/^\d{4}$/.test(code)){ groupErr("The game code has 4 digits."); $("joinCode").focus(); return; }
+  if (!nick){ groupErr("Pick a thief name first."); $("joinNick").focus(); return; }
+  if (!(await enterRoom(code))) return;
+  GR = {role:"player", code, nick, joinedAt:Date.now()};
+  G = null;
+  try { localStorage.setItem("sof-heist-name", nick); } catch {}
+  R.presence({role:"player", nick, st:"lobby", res:"", score:0, alarms:0, v:2}).catch(() => {});
+  R.onPeers(onPlayerPeers);
+  $("lobbyNick").textContent = nick;
+  $("playCode").textContent = code;
+  show("scrLobby"); renderLobby();
+  hostTimer = setInterval(() => { renderLobby(); renderGroupBoards(); }, 1000);
+}
+function pushMe(){
+  if (!R || !GR || GR.role !== "player" || !G) return;
+  const res = G.results.map(r => r === true ? "1" : r === false ? "0" : "-").join("");
+  const st = G.ended ? (G.escaped ? "done" : "out") : G.alarms >= MAX_ALARMS ? "out" : "play";
+  R.presence({role:"player", nick:GR.nick, st, res, score:G.score, alarms:G.alarms, v:2}).catch(() => {});
+}
+function onPlayerPeers(){
+  if (!GR || GR.role !== "player") return;
+  const h = readHost();
+  GR.host = h;
+  if (h && h.st !== "lobby" && !G){
+    if (h.st === "over"){ renderLobby(); return; }
+    const picks = pickSet(mulberry(h.seed));
+    newGame(GR.nick, picks, h.pace, h.pace === "together" ? Math.min(h.q, NQ-1) : 0);
+  } else if (G && G.mode === "together") syncTogether();
+  else if (G && h && h.st === "over" && !G.ended && G.mode === "race"){ /* race: let players finish their own run */ }
+  renderLobby(); renderGroupBoards();
+}
+function syncTogether(){
+  const h = GR && GR.host;
+  if (!G || G.ended || !h) return;
+  if (h.st === "over" || h.q >= NQ){ clearInterval(tick); G.endedEarly = G.answers.length < NQ; endGame(true); return; }
+  if (h.q > G.idx){
+    if (G.alarms >= MAX_ALARMS) return;
+    skipTo(h.q);
+    if (G.alarms >= MAX_ALARMS) return endGame(false);
+    askQuestion();
+  }
+}
+function renderLobby(){
+  if ($("scrLobby").hidden || !GR) return;
+  const h = GR.host;
+  const ps = players();
+  $("lobbyMsg").textContent = !h ? (Date.now() - GR.joinedAt > 6000 ? `No host found for code ${GR.code} yet. Check the code with your host, or keep waiting.` : "Looking for the host…")
+    : h.st === "over" ? "This game has already finished. Ask the host for a new code."
+    : `Waiting for the host to start. ${h.pace === "together" ? "The host will move everyone on together." : "It's a race: go at your own pace."}`;
+  const ll = $("lobbyList"); ll.innerHTML = "";
+  ps.forEach(p => { const s = document.createElement("span"); s.innerHTML = `<i class="pdot" style="background:${p.color}"></i><span></span>`; s.lastChild.textContent = p.nick + (p.me ? " (you)" : ""); ll.appendChild(s); });
+}
+function renderGroupBoards(){
+  if (!GR || GR.role !== "player" || !G) return;
+  const ps = players();
+  if (!$("scrPlay").hidden){ renderRace($("playBoard"), ps, GR.host); mapOthers(ps.filter(p => !p.me)); }
+  if (!$("scrEnd").hidden) renderRace($("endBoard"), ps, GR.host);
+}
+
+/* ---------- Scoreboard ---------- */
+function allRuns(){
+  const src = (db && sharedRuns) ? sharedRuns.concat(sharedWritable ? [] : local.read()) : local.read();
+  return src.map(clean).filter(Boolean);
+}
+function renderBoard(){
+  const runs = allRuns();
+  const shared = !!(db && sharedRuns);
+  $("boardMode").textContent = shared
+    ? `Class scoreboard, updated live · ${runs.length} heist${runs.length===1?"":"s"} so far (solo and group)`
+    : (dbTried ? "Scoreboard on this device: every run played in this browser counts." : "Connecting to the class scoreboard…");
+  const body = $("boardBody");
+  if (!runs.length){ body.innerHTML = `<div class="empty" style="margin-top:14px"><b>No heists yet.</b><br>Play a round and your score shows up here, with the class statistics.</div>`; return; }
+  const total = runs.length, gotAway = runs.filter(r => r.escaped).length;
+  const avg = Math.round(runs.reduce((s,r) => s+r.score, 0) / total);
+  const asked = runs.reduce((s,r) => s+r.answers.length, 0), right = runs.reduce((s,r) => s+r.answers.filter(a=>a.ok).length, 0);
+  const nPlayers = new Set(runs.map(r => r.name.toLowerCase())).size;
+  const byCp = CPS.map(() => ({n:0, ok:0}));
+  const byQ = {};
+  runs.forEach(r => r.answers.forEach(a => {
+    const q = qById[a.q]; byCp[q.p].n++; if (a.ok) byCp[q.p].ok++;
+    (byQ[a.q] ||= {n:0, ok:0}); byQ[a.q].n++; if (a.ok) byQ[a.q].ok++;
+  }));
+  const hardList = Object.entries(byQ).filter(([,v]) => v.n >= 2).sort((a,b) => a[1].ok/a[1].n - b[1].ok/b[1].n);
+  const best = {};
+  runs.forEach(r => { const k = r.name.toLowerCase(); if (!best[k] || r.score > best[k].score || (r.score === best[k].score && r.ts < best[k].ts)) best[k] = r; });
+  const top = Object.values(best).sort((a,b) => b.score - a.score || a.ts - b.ts).slice(0,10);
+  body.innerHTML = `
+    <div class="stats">
+      <div class="stat"><b>${total}</b><span>Heists played</span></div>
+      <div class="stat"><b>${nPlayers}</b><span>Thieves</span></div>
+      <div class="stat"><b>${Math.round(100*gotAway/total)}%</b><span>Got away</span></div>
+      <div class="stat"><b>${asked ? Math.round(100*right/asked) : 0}%</b><span>Answers right</span></div>
+    </div>
+    <div class="twocol">
+      <div style="min-width:0">
+        <h3 style="font-size:22px">Top 10 thieves</h3>
+        <div style="overflow-x:auto"><table class="lb"><thead><tr><th></th><th>Thief</th><th style="text-align:right">Right</th><th style="text-align:right">Score</th></tr></thead><tbody id="lbBody"></tbody></table></div>
+        <p class="small muted" style="margin:8px 0 0">Average score: <b>${avg.toLocaleString("en-US")}</b>. Each thief's best run counts.</p>
+      </div>
+      <div style="min-width:0">
+        <h3 style="font-size:22px">Where thieves get caught</h3>
+        <p class="small muted" style="margin:2px 0 0">Share of right answers at each checkpoint</p>
+        <div class="bars" id="cpBars"></div>
+        <div id="hardBox"></div>
+      </div>
+    </div>`;
+  const lb = $("lbBody");
+  top.forEach((r,i) => {
+    const tr = document.createElement("tr");
+    if (G && r.ts === G.lastTs) tr.className = "me";
+    tr.innerHTML = `<td><span class="medal ${i<3 ? "m"+(i+1) : ""}">${i+1}</span></td><td></td><td class="num">${r.correct}/${r.asked}${r.escaped ? " ✓" : ""}</td><td class="num">${r.score.toLocaleString("en-US")}</td>`;
+    tr.children[1].textContent = r.name;
+    lb.appendChild(tr);
+  });
+  const pb = $("cpBars");
+  byCp.forEach((v,i) => {
+    const pct = v.n ? Math.round(100*v.ok/v.n) : null;
+    const d = document.createElement("div"); d.className = "bar";
+    d.innerHTML = `<span>${i+1}. ${esc(CPS[i].short)}</span><span class="track"><span class="fill ${pct!==null && pct<50 ? "low" : ""}" style="display:block;width:${pct ?? 0}%"></span></span><span class="pct">${pct===null ? "–" : pct+"%"}</span>`;
+    d.title = `${v.ok} of ${v.n} right`;
+    pb.appendChild(d);
+  });
+  if (hardList.length){
+    const [id, v] = hardList[0], q = qById[id];
+    const hb = document.createElement("div"); hb.className = "hard";
+    hb.innerHTML = `<b>Hardest question so far</b> (${Math.round(100*v.ok/v.n)}% right, ${v.n} tries)<br><span></span><br><span class="small"></span>`;
+    hb.children[2].textContent = q.q;
+    hb.children[4].textContent = `Answer: ${q.a[0]} (${q.src})`;
+    $("hardBox").appendChild(hb);
+  }
+}
+function openBoard(){ show("scrBoard"); renderBoard(); }
+
+/* ---------- Wiring ---------- */
+if (window.HEIST_GROUP_NOTE) $("groupNote").textContent = window.HEIST_GROUP_NOTE;
+try {
+  const jc = new URLSearchParams(location.search).get("join");
+  if (jc && /^\d{4}$/.test(jc)){ $("joinCode").value = jc; show("scrGroup"); setTimeout(() => $("joinNick").focus(), 100); }
+} catch {}
+try { const n = localStorage.getItem("sof-heist-name"); if (n){ $("nick").value = n; $("joinNick").value = n; } } catch {}
+$("startForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const name = cleanName($("nick").value);
+  if (!name){ $("nick").focus(); $("nick").placeholder = "Type a thief name first"; return; }
+  try { localStorage.setItem("sof-heist-name", name); } catch {}
+  newGame(name, pickSet(Math.random), "solo");
+});
+$("btnGroup").addEventListener("click", () => { groupErr(""); show("scrGroup"); });
+$("btnGroupBack").addEventListener("click", () => show("scrStart"));
+$("btnHostRace").addEventListener("click", () => hostCreate("race"));
+$("btnHostTogether").addEventListener("click", () => hostCreate("together"));
+$("joinForm").addEventListener("submit", e => { e.preventDefault(); playerJoin($("joinCode").value.trim(), cleanName($("joinNick").value)); });
+$("hostStart").addEventListener("click", () => { GR.st = "live"; GR.q = 0; hostPush(); renderHost(); });
+$("hostNext").addEventListener("click", () => { if (GR.q >= NQ-1){ GR.st = "over"; } else GR.q++; hostPush(); renderHost(); });
+$("hostEnd").addEventListener("click", () => { GR.st = "over"; hostPush(); renderHost(); });
+$("hostClose").addEventListener("click", async () => { await leaveRoom(); show("scrStart"); });
+const leave = async () => { await leaveRoom(); G = null; show("scrStart"); };
+$("btnLeave1").addEventListener("click", leave);
+$("btnLeave2").addEventListener("click", leave);
+$("btnBoard2").addEventListener("click", openBoard);
+$("btnBoardTop").addEventListener("click", () => { if (G && !G.ended && GR) return; clearInterval(tick); openBoard(); });
+$("btnBoardPlay").addEventListener("click", () => show(GR && GR.role === "host" ? "scrHost" : "scrStart"));
+$("btnAgain").addEventListener("click", () => newGame(G.name, pickSet(Math.random), "solo"));
+document.addEventListener("keydown", e => {
+  if ($("scrPlay").hidden || e.target.tagName === "INPUT") return;
+  const k = e.key.toLowerCase();
+  const i = "1234".indexOf(k) >= 0 ? "1234".indexOf(k) : "abcd".indexOf(k);
+  const btns = $("answers").children;
+  if (i >= 0 && btns[i] && !btns[i].disabled) btns[i].click();
+});
+})();
+</script>
+
+</body>
+</html>
