@@ -130,7 +130,7 @@ input.code{width:140px;letter-spacing:.2em;text-align:center;font-family:var(--d
 .rrow.out{opacity:.7}
 .rname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;gap:6px;align-items:center}
 .pdot{flex:none;width:12px;height:12px;border-radius:50%;border:2px solid var(--ink)}
-.track10{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px}
+.track10{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}
 .track10 i{height:14px;border:2px solid var(--ink);border-radius:4px;background:var(--paper2)}
 .track10 i.ok{background:var(--mint)}
 .track10 i.no{background:var(--alarm)}
@@ -361,14 +361,14 @@ window.HEIST_NO_ROOM = "Couldn't reach the game server. Check the internet conne
       <div class="hero">
         <div>
           <h1>Steal the <span>Bosch</span>.<br>If you know the logistics.</h1>
-          <p>The Louvre is lending Bosch's <i>Ship of Fools</i> to the Museum of Fine Arts Budapest. You're a clumsy art thief following it along the route, from the Paris loan office to the gallery wall. Every checkpoint asks one question about fine art logistics. Answer right and you slip past. Answer wrong and an alarm goes off. Four alarms and you're caught.</p>
+          <p>The Louvre is lending Bosch's <i>Ship of Fools</i> to the Museum of Fine Arts Budapest. You're a clumsy art thief following it along the route, from the Paris loan office to the gallery wall. Every checkpoint asks one question about fine art logistics. Answer right and you slip past. Answer wrong and an alarm goes off. Three alarms and you're caught.</p>
         </div>
         <div class="thiefbox" id="thiefHero"></div>
       </div>
       <div class="rules">
-        <div class="rule"><b>10 checkpoints</b>One question each, drawn from a bank of 52, so every run is different.</div>
-        <div class="rule"><b>25 seconds</b>100 points for a right answer, plus up to 50 for speed and a streak bonus.</div>
-        <div class="rule"><b>4 alarms</b>A wrong answer or running out of time sets one off. The fourth ends the heist.</div>
+        <div class="rule"><b>6 checkpoints</b>One question each, drawn from a bank of 34, so every run is different.</div>
+        <div class="rule"><b>20 seconds</b>100 points for a right answer, plus up to 50 for speed and a streak bonus.</div>
+        <div class="rule"><b>3 alarms</b>A wrong answer or running out of time sets one off. The third ends the heist.</div>
       </div>
       <div class="modes">
         <form id="startForm" class="mode">
@@ -381,7 +381,7 @@ window.HEIST_NO_ROOM = "Couldn't reach the game server. Check the internet conne
         </form>
         <div class="mode">
           <h3>Group heist</h3>
-          <p style="margin:0" class="small">Everyone joins with a code and gets the same 10 questions. A live board shows who's answered and who's still stuck.</p>
+          <p style="margin:0" class="small">Everyone joins with a code and gets the same 6 questions. A live board shows who's answered and who's still stuck.</p>
           <div class="row"><button class="btn mint" type="button" id="btnGroup">Host or join a game</button></div>
         </div>
       </div>
@@ -456,7 +456,7 @@ window.HEIST_NO_ROOM = "Couldn't reach the game server. Check the internet conne
       <div class="hud">
         <div class="score" id="hudScore">0</div>
         <div class="streak" id="hudStreak"></div>
-        <div class="alarms" aria-label="Alarms"><span class="small" style="font-weight:900;letter-spacing:.06em;text-transform:uppercase">Alarms</span><i class="bulb" id="b0"></i><i class="bulb" id="b1"></i><i class="bulb" id="b2"></i><i class="bulb" id="b3"></i></div>
+        <div class="alarms" aria-label="Alarms"><span class="small" style="font-weight:900;letter-spacing:.06em;text-transform:uppercase">Alarms</span><i class="bulb" id="b0"></i><i class="bulb" id="b1"></i><i class="bulb" id="b2"></i></div>
       </div>
       <div class="card" id="qCard">
         <div class="phase-eyebrow"><span id="qPhase"></span><span id="qCount"></span></div>
@@ -522,13 +522,9 @@ const SHIP = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/4QIIRXhpZgAATU0
 const CPS = [
   {name:"Loan office", short:"Loan office", place:"Louvre, Paris", scene:"You sneak into the Louvre's loan office to look at the painting's file."},
   {name:"Registrar's desk", short:"Registrar", place:"Louvre, Paris", scene:"You go through the registrar's desk, where the loan contract is drawn up."},
-  {name:"Crate workshop", short:"Crate shop", place:"Packing", scene:"You hide in the crate workshop while the packers build the case."},
   {name:"Climate lab", short:"Climate lab", place:"Conservation", scene:"You slip into the conservation lab dressed as a cleaner."},
-  {name:"Loading bay", short:"Loading bay", place:"Departure", scene:"The crate is loaded. You lurk near the courier and the art handlers."},
-  {name:"Motorway", short:"Motorway", place:"On the road", scene:"You tail the climate truck along the motorway."},
-  {name:"The border", short:"Border", place:"Customs", scene:"You wait at the border, ready with forged papers."},
-  {name:"Budapest dock", short:"Budapest dock", place:"Arrival", scene:"The crate reaches the Budapest museum's loading dock. You put on a technician's coat."},
-  {name:"Permit office", short:"Permits", place:"Budapest", scene:"You break into the office that holds the Hungarian guarantee and immunity papers."},
+  {name:"Motorway", short:"Motorway", place:"On the road", scene:"You tail the climate truck and its courier along the motorway."},
+  {name:"The border", short:"Border", place:"Customs and permits", scene:"You wait at the border with forged papers, then raid the Budapest permit office."},
   {name:"The gallery", short:"Gallery", place:"Opening day", scene:"Last stop: the exhibition hall. The guard quizzes the new 'technician'."}
 ];
 // a[0] is always the right answer; layer: law | con | gui | fact
@@ -536,68 +532,46 @@ const Q = [
   // 1 Loan office
   {id:"c1a",p:0,layer:"law",q:"What lets a French public-collection painting leave France for a loan?",a:["A temporary-exit authorisation (AST) under Code du patrimoine L111-7","An ATA Carnet","An EU export licence under Reg. 116/2009","An ICOM loan certificate"],why:"French law treats public collections as trésors nationaux. They may leave France only temporarily, with an AST, and must return.",src:"R20"},
   {id:"c1b",p:0,layer:"fact",q:"What is the Ship of Fools painted on?",a:["Oak panel","Canvas","Copper plate","Paper"],why:"Oil on oak, 58 × 33 cm. A wooden panel reacts to humidity, which is why the climate rules matter so much.",src:"R01"},
-  {id:"c1c",p:0,layer:"fact",q:"The Ship of Fools is the top of a cut-up triptych wing. Where is the lower part, the Allegory of Gluttony and Lust?",a:["Yale University Art Gallery","Museo del Prado","Rijksmuseum","The Metropolitan Museum of Art"],why:"The panel is the upper part of a wing from a dismantled triptych. Its lower part is at Yale.",src:"R02"},
   {id:"c1d",p:0,layer:"fact",q:"How big is the Ship of Fools?",a:["58 × 33 cm","2.2 × 3.9 m","120 × 90 cm","15 × 10 cm"],why:"A small panel: oil on oak, 58 × 33 cm. Small doesn't mean easy, since panels are very sensitive to climate.",src:"R01"},
   {id:"c1e",p:0,layer:"fact",q:"Roughly when did Bosch paint the Ship of Fools?",a:["c. 1505–1515","c. 1405–1415","c. 1605–1615","c. 1705–1715"],why:"Hieronymus Bosch (c. 1450–1516) painted it around 1505–1515. It's Louvre inventory RF 2218.",src:"R01"},
   // 2 Registrar's desk
   {id:"c2a",p:1,layer:"con",q:"What does 'nail-to-nail' insurance cover?",a:["The outbound trip, any stays on the way, the exhibition and the return","Only the time on the gallery wall","Only the truck journey","Only damage caused by hanging nails"],why:"Nail-to-nail all-risk cover runs from the lender's wall back to the lender's wall.",src:"R23"},
   {id:"c2b",p:1,layer:"con",q:"Before shipping, what does the borrowing museum send so the lender can check its building and security?",a:["A Standard Facility Report","An ATA Carnet","A CITES certificate","An ICEFAT audit"],why:"A Standard Facility Report is a pre-shipment step. It also confirms a secure area where the object can acclimatise before unpacking.",src:"R22"},
   {id:"c2c",p:1,layer:"con",q:"Which list is typical of what a loan agreement sets out?",a:["Agreed value, climate band, courier, acclimatisation, display and route","Ticket prices and gift-shop products","The truck's fuel prices","The visitors' dress code"],why:"The loan agreement is the contract layer: agreed value, climate band, courier, acclimatisation, display and route.",src:"R22"},
-  {id:"c2d",p:1,layer:"fact",q:"How did fine-art insurance prices look in 2025–26?",a:["Broadly soft: roughly flat to +5 %","Premiums doubled","Up 25–40 % everywhere","Insurers stopped covering loans"],why:"The market was broadly soft (flat to +5 %). Catastrophe-exposed risks rose 5–12 %, and US exhibitions faced higher costs from trade-policy changes.",src:"R44"},
   {id:"c2e",p:1,layer:"con",q:"Who can waive the 24-hour unopened acclimatisation in a loan agreement?",a:["Only the lender, in writing, on its conservator's advice","The truck driver","The borrowing museum's director","Hungarian customs"],why:"It's a contract term, so only the lender can waive it, in writing, on its conservator's advice.",src:"R33"},
-  // 3 Crate workshop
-  {id:"c3a",p:2,layer:"fact",q:"Why does the crate have silica gel inside it?",a:["To buffer relative humidity","To absorb shocks","To block X-ray scanners","To keep the temperature constant"],why:"Good crates use a case-in-crate design, polyethylene foam sized to the load, and silica gel to buffer RH.",src:"R33"},
-  {id:"c3b",p:2,layer:"fact",q:"What is a 'double case' system?",a:["A case packed inside an outer crate","Two paintings in one crate","A spare crate in a second truck","Two layers of bubble wrap"],why:"Case-in-crate: the inner case holds the work and the outer crate takes the knocks.",src:"R33"},
-  {id:"c3c",p:2,layer:"fact",q:"How do packers choose the polyethylene foam cushioning?",a:["They size it to the object's static load","As thick as possible","By the lender's colour code","Any foam works"],why:"Foam (e.g. Ethafoam 220, 33 kg/m³) is sized to the static load. Too stiff or too soft and it stops cushioning.",src:"R33"},
-  {id:"c3d",p:2,layer:"fact",q:"What is ROKBOX Loop?",a:["A reusable crate rental scheme","A GPS tracker","A climate-controlled truck","An insurance product"],why:"It was piloted with Gallery Climate Coalition support in 2022 and launched in 2023 with Haas & Co. ROKBOX claims up to 90 % lower emissions (company claim).",src:"R39"},
-  {id:"c3e",p:2,layer:"fact",q:"What is the 'Turtle' system?",a:["A reusable, reconfigurable crate system","A slow-speed art truck","An art-handling robot","A tortoiseshell varnish"],why:"Turtle is a reusable crate system, distributed in North America by Masterpiece International since 2019.",src:"R40"},
-  // 4 Climate lab
-  {id:"c4a",p:3,layer:"gui",q:"What is the traditional prescriptive climate standard for paintings?",a:["21 ± 2 °C and 50 ± 5 % RH","20 ± 2 °C and 50 ± 5 % RH","18 ± 1 °C and 30 ± 5 % RH","25 ± 5 °C and 60 ± 10 % RH"],why:"The traditional band is 21 ± 2 °C and 50 ± 5 % RH. It's guidance, not law. Many museums now accept the wider Bizot band.",src:"R28"},
-  {id:"c4b",p:3,layer:"gui",q:"What is the Bizot Group's wider climate band?",a:["16–25 °C and 40–60 % RH, at most ±10 % RH change in 24 h","10–30 °C and 20–80 % RH","21 °C and 50 % RH, with no change allowed","18–22 °C and 45–55 % RH, at most ±2 % RH change in 24 h"],why:"Stable 16–25 °C and 40–60 % RH, with no more than ±10 % RH change in 24 h. Sensitive objects need tailored solutions.",src:"R28"},
-  {id:"c4c",p:3,layer:"fact",q:"Why do panel paintings get tighter climate control than most of the collection?",a:["Wood moves across the grain as humidity changes, so panels can split or warp","Paint on oak fades faster in light","Panels are heavier, so they need cooler air","Insurers ban panels from travelling in summer"],why:"Wood swells and shrinks across the grain as humidity changes. A panel can split or warp.",src:"R34"},
-  {id:"c4d",p:3,layer:"gui",q:"What does the Bizot Handbook say about its own climate numbers?",a:["They have no fundamental scientific meaning and are a starting point","They are exact science and must never be broken","They are legally binding in the EU","They apply only to sculpture"],why:"Even the Handbook calls its numbers a starting point. Sensitive objects, like an oak panel, need tailored solutions.",src:"R28"},
-  {id:"c4e",p:3,layer:"gui",q:"What did the 2014 IIC / ICOM-CC Declaration on environmental guidelines support?",a:["Wider, risk-based climate bands","A ban on all air freight","One global 20 °C standard","Compulsory CITES checks for every loan"],why:"The 2014 declaration backs wider, risk-based bands. It's professional guidance, not law.",src:"R28"},
-  // 5 Loading bay
-  {id:"c5a",p:4,layer:"con",q:"What is 'book-end' couriering?",a:["The artwork flies unaccompanied, with a local courier escorting it to and from the airports","Two couriers ride in the truck cab","The courier watches the whole trip on a video call","The courier only signs the condition reports"],why:"The work flies alone and a local courier escorts it at each end.",src:"R35"},
-  {id:"c5b",p:4,layer:"con",q:"What is the catch with a 'virtual courier'?",a:["It takes hours instead of days, but nobody can judge an artwork's condition on a screen","It costs more than a real courier","It's banned inside the EU","It needs an ATA Carnet"],why:"A virtual courier job for a European loan takes a couple of hours instead of 2–3 days, but condition can't be assessed on a screen.",src:"R35"},
-  {id:"c5c",p:4,layer:"fact",q:"What can modern crate trackers report?",a:["Location, temperature, humidity, light, and crate opening or tilt","Only GPS location","Only temperature","Visitor numbers in the gallery"],why:"Trackers such as Tive or ParceLive report location, temperature, humidity, light, and opening or tilt.",src:"R41"},
-  {id:"c5d",p:4,layer:"gui",q:"ICEFAT, the fine art transporters' association, audits its members. How often after they join?",a:["Every five years","Every month","Every 20 years","Never"],why:"ICEFAT standards (181 standards in 13 categories) were launched in 2023 and are audited by Ernst & Young. Members are audited before admission and every five years.",src:"R26"},
-  {id:"c5e",p:4,layer:"fact",q:"Hasenkamp is a big fine-art logistics firm. Where is it based, and since when?",a:["Cologne, since 1903","London, since 1989","Paris, since 1977","New York, since 2015"],why:"Hasenkamp is Cologne-based, founded in 1903, and still family-owned (fifth generation).",src:"R49"},
-  // 6 Motorway
-  {id:"c6a",p:5,layer:"fact",q:"Which vibration does most foam cushioning fail to isolate?",a:["Truck-body motion at 3–6 Hz","Wheel and suspension motion at 15–25 Hz","Engine hum at 50 Hz","Ultrasound above 20 kHz"],why:"Truck-body motion at 3–6 Hz gets through most foam. Wheels and suspension (15–25 Hz) are isolated only partly.",src:"R33"},
-  {id:"c6b",p:5,layer:"fact",q:"Per tonne of artwork over the same distance, roughly how much more CO₂e does air freight produce than road?",a:["About 10×","About 2×","About 60×","About the same"],why:"Air is about 10× road and about 60× sea (Gallery Climate Coalition, April 2022).",src:"R30"},
-  {id:"c6c",p:5,layer:"fact",q:"Per tonne of artwork, roughly how much more CO₂e does air freight produce than sea freight?",a:["About 60×","About 10×","About 3×","About 200×"],why:"Air is about 60× sea and about 10× road (Gallery Climate Coalition, April 2022).",src:"R30"},
-  {id:"c6d",p:5,layer:"fact",q:"31 Gary Hume works went from London to New York by sea instead of air. What happened to the emissions?",a:["About 1 t CO₂e instead of about 25 t","About 20 t instead of 25 t","They doubled","No change"],why:"Sea emitted about 1 t CO₂e against about 25 t by air, roughly 95 % lower.",src:"R31"},
-  {id:"c6e",p:5,layer:"gui",q:"What does the Gallery Climate Coalition's Sustainable Shipping Campaign aim for?",a:["Most international art freight moved by non-air methods by 2028","No trucks at all by 2025","All art shipped by air by 2030","A ban on wooden crates"],why:"The campaign (May 2022) targets a majority of international art freight by non-air methods by 2028. It's guidance, not law.",src:"R32"},
-  // 7 Border
-  {id:"c7a",p:6,layer:"law",q:"You've forged an ATA Carnet for the Paris → Budapest trip. Why is it useless?",a:["No carnet is needed inside the EU customs union","Carnets only work for sea freight","Hungary doesn't accept carnets","Carnets expire after 7 days"],why:"An ATA Carnet is for crossing customs borders. France and Hungary share the EU customs union.",src:"R21"},
-  {id:"c7b",p:6,layer:"law",q:"Does this loan need an EU export licence under Council Regulation 116/2009?",a:["No. The licence is only for leaving the EU customs territory","Yes, for every painting over 50 years old","Yes, if it's insured above €150,000","Only if it crosses more than two borders"],why:"Reg. 116/2009 covers goods leaving the EU (paintings over 50 years and ≥ €150,000). The Bosch stays inside the EU.",src:"R19"},
-  {id:"c7c",p:6,layer:"law",q:"An old frame is made of a rosewood species in CITES Annex B. What does it need to go from Paris to Budapest?",a:["No permit or certificate. Annex B specimens move freely inside the EU","A CITES export permit from France","A CITES import permit from Hungary","Nothing, because museum loans are always exempt"],why:"Inside the EU, Annex B specimens need no permit or certificate. The real reason is the intra-EU rule. 'Museum loans are non-commercial' isn't a valid CITES argument.",src:"R17"},
-  {id:"c7d",p:6,layer:"law",q:"Since when has Brazilian rosewood (Dalbergia nigra) been in CITES Appendix I, the strictest list?",a:["11 June 1992","1 July 1975","2 January 2017","25 June 2026"],why:"Dalbergia nigra: Appendix I since 11 June 1992. Other Dalbergia species: Appendix II since 2 January 2017.",src:"R14"},
-  {id:"c7e",p:6,layer:"law",q:"A museum outside the EU lends a painting to Budapest for an exhibition. Does it need an import licence under Regulation (EU) 2019/880?",a:["No. Temporary admission for an exhibition is exempt","Yes, always","Only if the painting is under 50 years old","Only if it arrives by air"],why:"Art. 3(4)(c) exempts temporary admission for exhibitions. And a Louvre loan is EU-origin anyway, so 2019/880 doesn't apply.",src:"R18"},
-  // 8 Budapest dock
-  {id:"c8a",p:7,layer:"con",q:"The crate is in Budapest. What does the loan agreement usually say about opening it?",a:["Leave it unopened for about 24 hours to acclimatise","Open it at once to check the condition","Open it only at night","Open it within 2 hours of arrival"],why:"A 24-hour unopened rest is a common contract condition. Only the lender can waive it.",src:"R33"},
-  {id:"c8b",p:7,layer:"fact",q:"According to the Canadian Conservation Institute, how long does packed museum cargo take to reach the temperature of the room?",a:["12 to 24 hours","About 10 minutes","About 1 week","It never does"],why:"CCI: most museum packaging comes into thermal equilibrium within a 12- to 24-hour time frame.",src:"R33"},
-  {id:"c8c",p:7,layer:"fact",q:"What is the typical 'thermal half-time' of a museum package?",a:["Often 1 to 3 hours","About 5 minutes","About 3 days","About 2 weeks"],why:"CCI says it's often in the range of one to three hours. Insulation can raise it.",src:"R33"},
-  {id:"c8d",p:7,layer:"fact",q:"What does 25–50 mm of insulation do to a crate's thermal half-time?",a:["Raises it to about 2–6 hours or more","Cuts it to minutes","Makes no difference","Doubles the crate's weight"],why:"CCI: 25–50 mm of insulation can raise the half-time to two to six hours or more.",src:"R33"},
-  {id:"c8e",p:7,layer:"con",q:"Who supervises the handling when the crate is unloaded and moved?",a:["The courier","The insurer's call centre","The customs officer","Nobody"],why:"Couriers supervise handling. That's why loan agreements so often require one.",src:"R35"},
-  // 9 Permit office
-  {id:"c9a",p:8,layer:"law",q:"Hungary's Act XCV of 2012 protects foreign loans from seizure. How long can a certificate last?",a:["Up to 12 months, plus up to 4 months for restoration after damage","Exactly 30 days","Up to 5 years","As long as the lender wants"],why:"The heritage authority issues and publishes the certificate: max. 12 months (+ up to 4 months for restoration after damage).",src:"R11"},
-  {id:"c9b",p:8,layer:"law",q:"When must a museum apply for the Hungarian state exhibition guarantee?",a:["At least 25 working days before the guarantee starts","On the opening day","At least 1 year ahead","After the works arrive"],why:"The state covers loss of or damage to borrowed works. Apply at least 25 working days before the guarantee period starts.",src:"R09"},
-  {id:"c9c",p:8,layer:"law",q:"When is Hungarian immunity from seizure NOT available?",a:["For goods under a pending restitution procedure","For paintings on panel","For loans from France","For exhibitions longer than 3 months"],why:"Act XCV of 2012 excludes goods under a pending restitution procedure.",src:"R11"},
-  {id:"c9d",p:8,layer:"law",q:"Who applies for a Hungarian immunity-from-seizure certificate?",a:["The exhibiting museum; the heritage authority issues and publishes it","The lender's government","The insurer","The transport company"],why:"The exhibitor applies. The heritage authority issues the certificate and publishes it.",src:"R11"},
-  {id:"c9e",p:8,layer:"law",q:"Under the Hungarian state exhibition guarantee, what's the cap on the insured sum?",a:["The value in the loan contract","HUF 1 billion per work","Twice the market value","Whatever the borrower chooses"],why:"The insured sum can't exceed the loan-contract value.",src:"R10"},
-  // 10 Gallery
-  {id:"c10a",p:9,layer:"fact",q:"How many autograph Bosch paintings were in the 2022 Budapest show 'Between Hell and Paradise'?",a:["10","3","25","About 90"],why:"About 90 works came from around 50 collections. 10 were autograph Bosch paintings.",src:"R03"},
-  {id:"c10b",p:9,layer:"fact",q:"How many visitors did 'Between Hell and Paradise' attract?",a:["More than 250,000","About 50,000","About 1 million","About 90,000"],why:"More than 250,000 visitors: the museum's second most-visited exhibition ever (July 2022).",src:"R04"},
-  {id:"c10c",p:9,layer:"fact",q:"What insured sum did the transport tender give for the works in the show?",a:["Almost HUF 94 billion","Almost HUF 94 million","Exactly €1 billion","Almost HUF 9.4 billion"],why:"Almost HUF 94 billion. The museum insures each show separately, and the state covers the cost.",src:"R08"},
-  {id:"c10d",p:9,layer:"gui",q:"Which of these is guidance and not law?",a:["The ICOM Code of Ethics for Museums","Code du patrimoine L111-7","Hungary's Act XCV of 2012","Regulation (EU) 2019/880"],why:"The ICOM Code (revised 25 June 2026) binds ICOM members as a condition of membership. It isn't law.",src:"R24"},
-  {id:"c10e",p:9,layer:"fact",q:"When did 'Between Hell and Paradise' run in Budapest?",a:["9 April – 17 July 2022","1 March – 30 June 2021","9 April – 17 July 2024","12 October 2022 – 5 February 2023"],why:"9 April – 17 July 2022, opening 44 days after Russia's full-scale invasion of Ukraine.",src:"R03"},
-  {id:"c10f",p:9,layer:"fact",q:"Roughly how many collections lent works to the Budapest Bosch show?",a:["About 50","About 5","About 500","Only the Louvre"],why:"Close to 90 works from some 50 public and private collections, from the Prado to the Bodleian.",src:"R03"},
-  {id:"c10g",p:9,layer:"fact",q:"Who was the curator of 'Between Hell and Paradise'?",a:["Bernadett Tóth","László Baán","Georgina Csető alone","A Louvre curator"],why:"Curator Bernadett Tóth, with associate curators Georgina Csető and Anna Köves. László Baán is the museum's director.",src:"R03"}
+  // 3 Climate lab
+  {id:"c4a",p:2,layer:"gui",q:"What is the traditional prescriptive climate standard for paintings?",a:["21 ± 2 °C and 50 ± 5 % RH","20 ± 2 °C and 50 ± 5 % RH","18 ± 1 °C and 30 ± 5 % RH","25 ± 5 °C and 60 ± 10 % RH"],why:"The traditional band is 21 ± 2 °C and 50 ± 5 % RH. It's guidance, not law. Many museums now accept the wider Bizot band.",src:"R28"},
+  {id:"c4b",p:2,layer:"gui",q:"What is the Bizot Group's wider climate band?",a:["16–25 °C and 40–60 % RH, at most ±10 % RH change in 24 h","10–30 °C and 20–80 % RH","21 °C and 50 % RH, with no change allowed","18–22 °C and 45–55 % RH, at most ±2 % RH change in 24 h"],why:"Stable 16–25 °C and 40–60 % RH, with no more than ±10 % RH change in 24 h. Sensitive objects need tailored solutions.",src:"R28"},
+  {id:"c4c",p:2,layer:"fact",q:"Why do panel paintings get tighter climate control than most of the collection?",a:["Wood moves across the grain as humidity changes, so panels can split or warp","Paint on oak fades faster in light","Panels are heavier, so they need cooler air","Insurers ban panels from travelling in summer"],why:"Wood swells and shrinks across the grain as humidity changes. A panel can split or warp.",src:"R34"},
+  {id:"c4d",p:2,layer:"gui",q:"What does the Bizot Handbook say about its own climate numbers?",a:["They have no fundamental scientific meaning and are a starting point","They are exact science and must never be broken","They are legally binding in the EU","They apply only to sculpture"],why:"Even the Handbook calls its numbers a starting point. Sensitive objects, like an oak panel, need tailored solutions.",src:"R28"},
+  {id:"c8a",p:2,layer:"con",q:"The crate is in Budapest. What does the loan agreement usually say about opening it?",a:["Leave it unopened for about 24 hours to acclimatise","Open it at once to check the condition","Open it only at night","Open it within 2 hours of arrival"],why:"A 24-hour unopened rest is a common contract condition. Only the lender can waive it.",src:"R33"},
+  {id:"c8b",p:2,layer:"fact",q:"According to the Canadian Conservation Institute, how long does packed museum cargo take to reach the temperature of the room?",a:["12 to 24 hours","About 10 minutes","About 1 week","It never does"],why:"CCI: most museum packaging comes into thermal equilibrium within a 12- to 24-hour time frame.",src:"R33"},
+  // 4 Motorway
+  {id:"c6b",p:3,layer:"fact",q:"Per tonne of artwork over the same distance, roughly how much more CO₂e does air freight produce than road?",a:["About 10×","About 2×","About 60×","About the same"],why:"Air is about 10× road and about 60× sea (Gallery Climate Coalition, April 2022).",src:"R30"},
+  {id:"c6c",p:3,layer:"fact",q:"Per tonne of artwork, roughly how much more CO₂e does air freight produce than sea freight?",a:["About 60×","About 10×","About 3×","About 200×"],why:"Air is about 60× sea and about 10× road (Gallery Climate Coalition, April 2022).",src:"R30"},
+  {id:"c6d",p:3,layer:"fact",q:"31 Gary Hume works went from London to New York by sea instead of air. What happened to the emissions?",a:["About 1 t CO₂e instead of about 25 t","About 20 t instead of 25 t","They doubled","No change"],why:"Sea emitted about 1 t CO₂e against about 25 t by air, roughly 95 % lower.",src:"R31"},
+  {id:"c3b",p:3,layer:"fact",q:"What is a 'double case' system?",a:["A case packed inside an outer crate","Two paintings in one crate","A spare crate in a second truck","Two layers of bubble wrap"],why:"Case-in-crate: the inner case holds the work and the outer crate takes the knocks.",src:"R33"},
+  {id:"c8e",p:3,layer:"con",q:"Who supervises the handling when the crate is unloaded and moved?",a:["The courier","The insurer's call centre","The customs officer","Nobody"],why:"Couriers supervise handling. That's why loan agreements so often require one.",src:"R35"},
+  // 5 The border
+  {id:"c7a",p:4,layer:"law",q:"You've forged an ATA Carnet for the Paris → Budapest trip. Why is it useless?",a:["No carnet is needed inside the EU customs union","Carnets only work for sea freight","Hungary doesn't accept carnets","Carnets expire after 7 days"],why:"An ATA Carnet is for crossing customs borders. France and Hungary share the EU customs union.",src:"R21"},
+  {id:"c7b",p:4,layer:"law",q:"Does this loan need an EU export licence under Council Regulation 116/2009?",a:["No. The licence is only for leaving the EU customs territory","Yes, for every painting over 50 years old","Yes, if it's insured above €150,000","Only if it crosses more than two borders"],why:"Reg. 116/2009 covers goods leaving the EU (paintings over 50 years and ≥ €150,000). The Bosch stays inside the EU.",src:"R19"},
+  {id:"c7c",p:4,layer:"law",q:"An old frame is made of a rosewood species in CITES Annex B. What does it need to go from Paris to Budapest?",a:["No permit or certificate. Annex B specimens move freely inside the EU","A CITES export permit from France","A CITES import permit from Hungary","Nothing, because museum loans are always exempt"],why:"Inside the EU, Annex B specimens need no permit or certificate. The real reason is the intra-EU rule. 'Museum loans are non-commercial' isn't a valid CITES argument.",src:"R17"},
+  {id:"c7e",p:4,layer:"law",q:"A museum outside the EU lends a painting to Budapest for an exhibition. Does it need an import licence under Regulation (EU) 2019/880?",a:["No. Temporary admission for an exhibition is exempt","Yes, always","Only if the painting is under 50 years old","Only if it arrives by air"],why:"Art. 3(4)(c) exempts temporary admission for exhibitions. And a Louvre loan is EU-origin anyway, so 2019/880 doesn't apply.",src:"R18"},
+  {id:"c9a",p:4,layer:"law",q:"Hungary's Act XCV of 2012 protects foreign loans from seizure. How long can a certificate last?",a:["Up to 12 months, plus up to 4 months for restoration after damage","Exactly 30 days","Up to 5 years","As long as the lender wants"],why:"The heritage authority issues and publishes the certificate: max. 12 months (+ up to 4 months for restoration after damage).",src:"R11"},
+  {id:"c9b",p:4,layer:"law",q:"When must a museum apply for the Hungarian state exhibition guarantee?",a:["At least 25 working days before the guarantee starts","On the opening day","At least 1 year ahead","After the works arrive"],why:"The state covers loss of or damage to borrowed works. Apply at least 25 working days before the guarantee period starts.",src:"R09"},
+  {id:"c9d",p:4,layer:"law",q:"Who applies for a Hungarian immunity-from-seizure certificate?",a:["The exhibiting museum; the heritage authority issues and publishes it","The lender's government","The insurer","The transport company"],why:"The exhibitor applies. The heritage authority issues the certificate and publishes it.",src:"R11"},
+  {id:"c9e",p:4,layer:"law",q:"Under the Hungarian state exhibition guarantee, what's the cap on the insured sum?",a:["The value in the loan contract","HUF 1 billion per work","Twice the market value","Whatever the borrower chooses"],why:"The insured sum can't exceed the loan-contract value.",src:"R10"},
+  // 6 The gallery
+  {id:"c10a",p:5,layer:"fact",q:"How many autograph Bosch paintings were in the 2022 Budapest show 'Between Hell and Paradise'?",a:["10","3","25","About 90"],why:"About 90 works came from around 50 collections. 10 were autograph Bosch paintings.",src:"R03"},
+  {id:"c10b",p:5,layer:"fact",q:"How many visitors did 'Between Hell and Paradise' attract?",a:["More than 250,000","About 50,000","About 1 million","About 90,000"],why:"More than 250,000 visitors: the museum's second most-visited exhibition ever (July 2022).",src:"R04"},
+  {id:"c10c",p:5,layer:"fact",q:"What insured sum did the transport tender give for the works in the show?",a:["Almost HUF 94 billion","Almost HUF 94 million","Exactly €1 billion","Almost HUF 9.4 billion"],why:"Almost HUF 94 billion. The museum insures each show separately, and the state covers the cost.",src:"R08"},
+  {id:"c10d",p:5,layer:"gui",q:"Which of these is guidance and not law?",a:["The ICOM Code of Ethics for Museums","Code du patrimoine L111-7","Hungary's Act XCV of 2012","Regulation (EU) 2019/880"],why:"The ICOM Code (revised 25 June 2026) binds ICOM members as a condition of membership. It isn't law.",src:"R24"},
+  {id:"c10e",p:5,layer:"fact",q:"When did 'Between Hell and Paradise' run in Budapest?",a:["9 April – 17 July 2022","1 March – 30 June 2021","9 April – 17 July 2024","12 October 2022 – 5 February 2023"],why:"9 April – 17 July 2022, opening 44 days after Russia's full-scale invasion of Ukraine.",src:"R03"},
+  {id:"c10f",p:5,layer:"fact",q:"Roughly how many collections lent works to the Budapest Bosch show?",a:["About 50","About 5","About 500","Only the Louvre"],why:"Close to 90 works from some 50 public and private collections, from the Prado to the Bodleian.",src:"R03"},
+  {id:"c10g",p:5,layer:"fact",q:"Who was the curator of 'Between Hell and Paradise'?",a:["Bernadett Tóth","László Baán","Georgina Csető alone","A Louvre curator"],why:"Curator Bernadett Tóth, with associate curators Georgina Csető and Anna Köves. László Baán is the museum's director.",src:"R03"}
 ];
 const LAYER = {law:["law","Binding law"],con:["con","Contract terms"],gui:["gui","Guidance"],fact:["fact","Verified fact"]};
-const TIME = 25, MAX_ALARMS = 4, NQ = CPS.length;
+const TIME = 20, MAX_ALARMS = 3, NQ = CPS.length;
 const qById = Object.fromEntries(Q.map(q => [q.id, q]));
 
 /* ---------- Art ---------- */
@@ -636,7 +610,7 @@ const cleanName = s => String(s || "").trim().replace(/\s+/g," ").replace(/[\u00
 $("thiefHero").innerHTML = thiefSVG();
 
 /* ---------- Map ---------- */
-const STOPS = CPS.map((_,i) => ({x: 55 + i*99, y: i % 2 ? 84 : 58}));
+const STOPS = CPS.map((_,i) => ({x: 55 + i*(890/(CPS.length-1)), y: i % 2 ? 84 : 58}));
 function drawMap(){
   let d = `M15 ${STOPS[0].y} L${STOPS[0].x} ${STOPS[0].y}`;
   for (let i=1;i<STOPS.length;i++){ const a = STOPS[i-1], b = STOPS[i]; d += ` C ${a.x+50} ${a.y}, ${b.x-50} ${b.y}, ${b.x} ${b.y}`; }
@@ -926,6 +900,7 @@ function renderHost(){
   const active = ps.filter(p => p.st !== "lobby" || GR.st === "lobby");
   $("hostStart").hidden = GR.st !== "lobby";
   $("hostStart").disabled = !ps.length;
+  $("hostStart").textContent = ps.length ? "Start the heist" : "Waiting for the first thief to join…";
   $("hostNext").hidden = !(GR.st === "live" && GR.pace === "together");
   $("hostEnd").hidden = GR.st !== "live";
   $("hostNext").textContent = GR.q >= NQ-1 ? "Finish the game" : "Next question";
@@ -972,7 +947,7 @@ function renderHost(){
   $("hostBoardTitle").textContent = GR.st === "lobby" ? "Thieves in the lobby" : "Live race";
   if (GR.st === "lobby"){
     const box = $("hostBoard");
-    box.innerHTML = ps.length ? `<div class="lobbylist"></div>` : `<div class="empty">Nobody has joined yet. Share the code on screen.</div>`;
+    box.innerHTML = ps.length ? `<div class="lobbylist"></div>` : `<div class="empty"><b>Nobody has joined yet.</b> Players scan the QR code or type the code above. The Start button unlocks as soon as the first thief joins. You run the game from this screen; you don't play yourself.</div>`;
     const ll = box.querySelector(".lobbylist");
     if (ll) ps.forEach(p => { const s = document.createElement("span"); s.innerHTML = `<i class="pdot" style="background:${p.color}"></i><span></span>`; s.lastChild.textContent = p.nick; ll.appendChild(s); });
   } else renderRace($("hostBoard"), ps, {st:GR.st, pace:GR.pace, q:GR.q});
